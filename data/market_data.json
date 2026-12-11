@@ -1,0 +1,38 @@
+{
+  "ticker": "512890.SS",
+  "code": "512890",
+  "name": "红利低波ETF",
+  "is_placeholder": true,
+  "updated_at_bjt": "待首次运行 GitHub Actions 更新",
+  "latest_date": "2026-12-11",
+  "history_start": "2018-12-19",
+  "history_days": 0,
+  "close": 1.245,
+  "daily_chg_pct": 0.0,
+  "ma5": 1.245,
+  "ma20": 1.248,
+  "ma250": 1.195,
+  "amp60_pct": 1.33,
+  "bias250_pct_val": 4.18,
+  "bias250_rank": 62.0,
+  "circuit_breaker": false,
+  "boll_ddof1": {
+    "mid": 1.248,
+    "upper": 1.264,
+    "lower": 1.232,
+    "upper_raw": 1.264,
+    "lower_raw": 1.232,
+    "bandwidth_pct": 2.56,
+    "pct_b": 40.6
+  },
+  "boll_ddof0": {
+    "mid": 1.248,
+    "upper": 1.264,
+    "lower": 1.232,
+    "upper_raw": 1.2636,
+    "lower_raw": 1.2324,
+    "bandwidth_pct": 2.5,
+    "pct_b": 40.6
+  },
+  "recent_25": []
+}
