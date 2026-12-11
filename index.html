@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>512890 红利低波 · 五万元三桶纯网格工作台</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --up: #ef4444;
+      --up-bg: rgba(239, 68, 68, 0.12);
+      --up-border: rgba(239, 68, 68, 0.35);
+      --down: #22c55e;
+      --down-bg: rgba(34, 197, 94, 0.12);
+      --down-border: rgba(34, 197, 94, 0.35);
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.13);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 18px 16px 60px; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .space-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    h1 { font-size: 20px; margin: 0; font-weight: 700; }
+    h2 { font-size: 16px; margin: 0 0 10px; font-weight: 600; }
+    h3 { font-size: 15px; margin: 0; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .warn { color: var(--warn); }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #26354d; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-buy { background: rgba(34, 197, 94, 0.16); border-color: var(--down-border); color: #86efac; }
+    .btn-buy:hover { background: rgba(34, 197, 94, 0.28); }
+    .btn-sell { background: rgba(239, 68, 68, 0.16); border-color: var(--up-border); color: #fca5a5; }
+    .btn-sell:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-warn { background: var(--warn-bg); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .badge-ok { border-color: rgba(34,197,94,0.4); color: #86efac; background: rgba(34,197,94,0.1); }
+    .badge-warn { border-color: rgba(245,158,11,0.45); color: #fcd34d; background: rgba(245,158,11,0.13); }
+    .badge-danger { border-color: var(--up-border); color: #fca5a5; background: var(--up-bg); }
+
+    .banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .banner-danger { background: var(--up-bg); border: 1px solid var(--up-border); color: #fecaca; }
+    .banner-warn { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.4); color: #fde68a; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .market-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 118px; }
+    .field label { font-size: 11px; color: var(--muted); }
+    .field input, .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      width: 100%;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 14px; border-radius: 9px; background: var(--panel); }
+    .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .bucket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .progress-track {
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s; }
+
+    .next-box {
+      background: #0d1526;
+      border: 1px solid #2b3c58;
+      border-radius: 10px;
+      padding: 11px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) { .next-box { grid-template-columns: 1fr; } }
+    .leg { border-radius: 8px; padding: 9px 10px; border: 1px solid var(--border); }
+    .leg-buy { background: var(--down-bg); border-color: var(--down-border); }
+    .leg-sell { background: var(--up-bg); border-color: var(--up-border); }
+    .leg-idle { background: rgba(148,163,184,0.06); border-color: var(--border); }
+    .leg-title { font-size: 11px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .leg-price { font-size: 18px; font-weight: 700; }
+    .leg-detail { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+
+    .exec-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .exec-box {
+      background: rgba(15,23,42,0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mini-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mini-inputs input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+      width: 100%;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: rgba(15,23,42,0.5); }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 999;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 540px;
+      width: 100%;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px;
+      background: #1e293b; border: 1px solid var(--accent); color: #fff;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px;
+      display: none; z-index: 1000; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar space-between">
+    <div>
+      <div class="row">
+        <h1>512890 红利低波 · 五万元三桶纯网格工作台</h1>
+        <span id="badgeMarket" class="badge">加载行情中...</span>
+        <span id="badgeSync" class="badge">☁️ 未配置云同步</span>
+      </div>
+      <div class="muted" style="margin-top:4px;">
+        0 底仓纯网格 · 红涨绿跌 · 盘前按昨收自动出双边挂单 · 私有 Gist 多端实时同步
+      </div>
+    </div>
+    <div class="row">
+      <button onclick="copyDailyOrders()" class="btn-primary">📋 一键复制今日挂单</button>
+      <button onclick="unlockNextDay()" class="btn-warn">🔓 解锁 T+1 (次日开盘)</button>
+      <button onclick="openSyncModal()">☁️ Gist 云同步设置</button>
+    </div>
+  </div>
+
+  <div id="placeholderBanner" class="banner banner-warn" style="display:none;">
+    <span>⚠️ 当前读取的是初始示例行情，请先在 GitHub 仓库的 <b>Actions</b> 页手动运行一次 <b>Update 512890 Market Data</b>（或直接在下方手动改昨收/下轨核对）。</span>
+    <button class="btn-sm" onclick="reloadMarketJson()">🔄 重新拉取行情 JSON</button>
+  </div>
+
+  <div id="cbBanner" class="banner banner-danger" style="display:none;">
+    <span>🚨 <b>触发高位熔断（bias250 分位 ≥ 80%）</b>：三套方案今日<b>全线暂停新开买单</b>，已有持仓的<b>向上止盈卖单照常挂出</b>。</span>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="market-bar">
+    <div class="field">
+      <label>交易基准日</label>
+      <input id="inDate" type="text" readonly />
+    </div>
+    <div class="field">
+      <label>最新收盘价 (昨收)</label>
+      <input id="inClose" type="number" step="0.001" onchange="applyManualMarket()" />
+    </div>
+    <div class="field">
+      <label>布林下轨 (买入位)</label>
+      <input id="inBollLo" type="number" step="0.001" onchange="applyManualMarket()" />
+    </div>
+    <div class="field">
+      <label>布林上轨 (卖出位)</label>
+      <input id="inBollHi" type="number" step="0.001" onchange="applyManualMarket()" />
+    </div>
+    <div class="field">
+      <label>bias250 历史分位 (%)</label>
+      <input id="inBiasRank" type="number" step="0.1" onchange="applyManualMarket()" />
+    </div>
+    <div class="field" style="min-width:130px;">
+      <label>BOLL 标准差口径</label>
+      <select id="inDdof" onchange="switchDdof()">
+        <option value="1">ddof=1 (通达信/同花顺)</option>
+        <option value="0">ddof=0 (总体标准差)</option>
+      </select>
+    </div>
+    <div class="row" style="margin-left:auto;">
+      <button class="btn-sm" onclick="reloadMarketJson()">🔄 刷新真实行情</button>
+      <button class="btn-sm" onclick="recordDailySnapshot()">📸 记录今日快照</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('orders', this)">1. 今日双边挂单指引</button>
+    <button class="tab-btn" onclick="switchTab('boll', this)">2. 布林带通道与25日核对</button>
+    <button class="tab-btn" onclick="switchTab('trades', this)">3. 成交流水与撤销</button>
+    <button class="tab-btn" onclick="switchTab('snapshots', this)">4. 每日净值复盘</button>
+  </div>
+
+  <div id="tab-orders" class="tab-panel active">
+    <div class="bucket-grid" id="bucketGrid"></div>
+  </div>
+
+  <div id="tab-boll" class="tab-panel">
+    <div class="card">
+      <div class="space-between">
+        <div>
+          <h2>512890 近 25 个交易日真实布林带通道 (20, 2.0σ)</h2>
+          <div class="muted">核对下方前复权收盘价与券商日 K 是否一致；如有微差可在上方切换 ddof=1/0 或手动修正上下轨。</div>
+        </div>
+        <div id="bollMeta" class="mono muted"></div>
+      </div>
+      <div id="bollChart" style="width:100%; overflow-x:auto;"></div>
+      <div style="overflow-x:auto; max-height:360px;">
+        <table>
+          <thead>
+            <tr>
+              <th>交易日</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘(前复权)</th><th>MA20</th><th>下轨(ddof=1)</th><th>上轨(ddof=1)</th>
+            </tr>
+          </thead>
+          <tbody id="recentTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-trades" class="tab-panel">
+    <div class="card">
+      <div class="space-between">
+        <h2>历史成交流水（最新在前）</h2>
+        <div class="row">
+          <button class="btn-warn btn-sm" onclick="undoLastTrade()">↩️ 撤销最后一笔成交</button>
+          <button class="btn-sm" onclick="exportTradesCsv()">⬇️ 导出成交 CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>时间 / 交易日</th><th>方案</th><th>方向</th><th>成交价</th><th>股数</th><th>金额(元)</th><th>本笔已实现盈亏</th>
+            </tr>
+          </thead>
+          <tbody id="tradeTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-snapshots" class="tab-panel">
+    <div class="card">
+      <div class="space-between">
+        <h2>每日收盘净值与仓位走势</h2>
+        <div class="row">
+          <button class="btn-primary btn-sm" onclick="recordDailySnapshot()">📸 打卡记录今日收盘快照</button>
+          <button class="btn-sm" onclick="exportSnapshotsCsv()">⬇️ 导出快照 CSV</button>
+        </div>
+      </div>
+      <div id="navChart" style="width:100%; overflow-x:auto;"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th><th>收盘价</th><th>总净值(元)</th><th>总盈亏(元)</th><th>总仓位%</th><th>已实现盈亏</th><th>A/B/C 持仓格数</th>
+            </tr>
+          </thead>
+          <tbody id="snapTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="syncModal">
+  <div class="modal">
+    <div class="space-between" style="margin-bottom:12px;">
+      <h2>☁️ GitHub 私有 Gist 云端同步（路线 1）</h2>
+      <button class="btn-sm" onclick="closeSyncModal()">✕ 关闭</button>
+    </div>
+    <p class="muted" style="margin-top:0;">
+      行情由 GitHub Actions 自动更新；你的个人三桶持仓和成交账本通过下方配置实时同步到<b>私有 Gist</b>（Token 仅存在当前浏览器本地，不会上传到第三方服务器）。
+    </p>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+      <div class="field">
+        <label>GitHub Personal Access Token（Classic，只需勾选 <b>gist</b> 权限）</label>
+        <input id="cfgToken" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+      </div>
+      <div class="field">
+        <label>私有 Gist ID（首次使用可留空，点击下方自动创建）</label>
+        <input id="cfgGistId" type="text" placeholder="留空后点击「一键创建私有 Gist」" />
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:14px;">
+      <button class="btn-primary" onclick="saveGistConfig()">💾 保存配置</button>
+      <button class="btn-buy" onclick="createPrivateGist()">✨ 一键创建私有 Gist 并绑定</button>
+    </div>
+    <div class="row" style="padding-top:10px; border-top:1px solid var(--border); margin-bottom:14px;">
+      <button onclick="pullFromGist()">⬇️ 从云端拉取 (覆盖本地)</button>
+      <button onclick="pushToGist(true)">⬆️ 立即推送到云端</button>
+    </div>
+    <div class="row" style="padding-top:10px; border-top:1px solid var(--border);">
+      <button class="btn-sm" onclick="exportLedgerJson()">📦 导出本地备份 JSON</button>
+      <button class="btn-sm" onclick="document.getElementById('importFile').click()">📂 导入备份 JSON</button>
+      <input id="importFile" type="file" accept=".json" style="display:none" onchange="importLedgerJson(event)" />
+      <button class="btn-sell btn-sm" style="margin-left:auto;" onclick="resetAllLedger()">🗑️ 重置清零账本</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BUCKET_META = {
+  A: {
+    id: 'A',
+    name: '方案 A · 中频阶梯纯网格',
+    tag: '1.5% × 10格 · 向下兜15%',
+    budget: 20000,
+    maxGrids: 10,
+    unitBudget: 2000,
+    step: 0.015
+  },
+  B: {
+    id: 'B',
+    name: '方案 B · 布林带纯网格',
+    tag: 'BOLL(20, 2.0σ) × 10格',
+    budget: 20000,
+    maxGrids: 10,
+    unitBudget: 2000
+  },
+  C: {
+    id: 'C',
+    name: '方案 C · 高频昨收动态中枢',
+    tag: '昨收 ±0.7% × 10格',
+    budget: 10000,
+    maxGrids: 10,
+    unitBudget: 1000,
+    step: 0.007
+  }
+};
+
+const STORAGE_LEDGER = 'etf512890_route1_ledger_v1';
+const STORAGE_GIST   = 'etf512890_route1_gist_cfg_v1';
+const GIST_FILENAME  = 'ledger_512890.json';
+
+let rawMarket = null;
+let market = {
+  latestDate: '2026-12-11',
+  close: 1.245,
+  bollLo: 1.232,
+  bollHi: 1.264,
+  biasRank: 62.0,
+  ddof: '1',
+  isPlaceholder: true,
+  recent25: []
+};
+
+function defaultLedger() {
+  return {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    buckets: {
+      A: { cash: 20000, lots: [], realizedPnl: 0 },
+      B: { cash: 20000, lots: [], realizedPnl: 0 },
+      C: { cash: 10000, lots: [], realizedPnl: 0 }
+    },
+    trades: [],
+    snapshots: []
+  };
+}
+
+let ledger = loadLocalLedger();
+
+function loadLocalLedger() {
+  try {
+    const s = localStorage.getItem(STORAGE_LEDGER);
+    if (s) {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.buckets && parsed.buckets.A && parsed.buckets.B && parsed.buckets.C) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return defaultLedger();
+}
+
+function saveLocalLedger() {
+  ledger.updatedAt = new Date().toISOString();
+  localStorage.setItem(STORAGE_LEDGER, JSON.stringify(ledger));
+}
+
+function getGistCfg() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_GIST) || '{}'); }
+  catch (e) { return {}; }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+const r3 = x => Math.round(Number(x) * 1000) / 1000;
+const f3 = x => (isFinite(x) ? Number(x).toFixed(3) : '--');
+const f2 = x => (isFinite(x) ? Number(x).toFixed(2) : '--');
+const floor100 = (amt, px) => (px > 0 ? Math.floor(amt / (px * 100)) * 100 : 0);
+
+function autoUnlockT1ByDate() {
+  let changed = false;
+  ['A', 'B', 'C'].forEach(k => {
+    ledger.buckets[k].lots.forEach(lot => {
+      if (!lot.sellable && lot.date && market.latestDate && lot.date < market.latestDate) {
+        lot.sellable = true;
+        changed = true;
+      }
+    });
+  });
+  if (changed) saveLocalLedger();
+}
+
+async function reloadMarketJson() {
+  try {
+    const resp = await fetch('./data/market_data.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    rawMarket = await resp.json();
+    const ddof = document.getElementById('inDdof').value || '1';
+    const bObj = ddof === '1' ? rawMarket.boll_ddof1 : rawMarket.boll_ddof0;
+
+    market = {
+      latestDate: rawMarket.latest_date || '2026-12-11',
+      close: Number(rawMarket.close) || 1.245,
+      bollLo: Number(bObj && bObj.lower) || 1.232,
+      bollHi: Number(bObj && bObj.upper) || 1.264,
+      biasRank: rawMarket.bias250_rank != null ? Number(rawMarket.bias250_rank) : 50.0,
+      ddof,
+      isPlaceholder: Boolean(rawMarket.is_placeholder),
+      updatedAtBjt: rawMarket.updated_at_bjt || '',
+      dailyChg: Number(rawMarket.daily_chg_pct || 0),
+      ma20: rawMarket.ma20,
+      amp60: rawMarket.amp60_pct,
+      recent25: rawMarket.recent_25 || []
+    };
+
+    syncInputsFromMarket();
+    autoUnlockT1ByDate();
+    renderAll();
+    showToast(market.isPlaceholder ? '已载入初始示例行情，请运行 Actions 拉真实数据' : `已刷新真实行情 (${market.latestDate} 收 ${f3(market.close)})`);
+  } catch (err) {
+    syncInputsFromMarket();
+    renderAll();
+    showToast('未读到 data/market_data.json，可先手动输入昨收/上下轨');
+  }
+}
+
+function syncInputsFromMarket() {
+  document.getElementById('inDate').value = market.latestDate;
+  document.getElementById('inClose').value = f3(market.close);
+  document.getElementById('inBollLo').value = f3(market.bollLo);
+  document.getElementById('inBollHi').value = f3(market.bollHi);
+  document.getElementById('inBiasRank').value = Number(market.biasRank).toFixed(1);
+}
+
+function switchDdof() {
+  if (!rawMarket) return;
+  const ddof = document.getElementById('inDdof').value;
+  const bObj = ddof === '1' ? rawMarket.boll_ddof1 : rawMarket.boll_ddof0;
+  market.ddof = ddof;
+  if (bObj) {
+    market.bollLo = Number(bObj.lower);
+    market.bollHi = Number(bObj.upper);
+  }
+  syncInputsFromMarket();
+  renderAll();
+}
+
+function applyManualMarket() {
+  market.close = parseFloat(document.getElementById('inClose').value) || market.close;
+  market.bollLo = parseFloat(document.getElementById('inBollLo').value) || market.bollLo;
+  market.bollHi = parseFloat(document.getElementById('inBollHi').value) || market.bollHi;
+  market.biasRank = parseFloat(document.getElementById('inBiasRank').value);
+  if (isNaN(market.biasRank)) market.biasRank = 50.0;
+  renderAll();
+}
+
+function computeGuidance(id) {
+  const meta = BUCKET_META[id];
+  const st = ledger.buckets[id];
+  const lots = st.lots;
+  const nLots = lots.length;
+  const totalShares = lots.reduce((s, l) => s + l.shares, 0);
+  const sellableLots = lots.filter(l => l.sellable);
+  const sellableShares = sellableLots.reduce((s, l) => s + l.shares, 0);
+  const topLot = nLots > 0 ? lots[nLots - 1] : null;
+  const topSellableLot = sellableLots.length > 0 ? sellableLots[sellableLots.length - 1] : null;
+  const isCB = market.biasRank >= 80.0;
+
+  let buyPx = 0, sellPx = 0, previewSellPx = 0;
+  if (id === 'A') {
+    const anchor = topLot ? topLot.price : market.close;
+    buyPx = r3(anchor * (1 - meta.step));
+    if (topLot) sellPx = r3(topLot.price * (1 + meta.step));
+    else previewSellPx = r3(buyPx * (1 + meta.step));
+  } else if (id === 'B') {
+    buyPx = r3(market.bollLo);
+    sellPx = r3(market.bollHi);
+    previewSellPx = sellPx;
+  } else {
+    buyPx = r3(market.close * (1 - meta.step));
+    sellPx = r3(market.close * (1 + meta.step));
+    previewSellPx = sellPx;
+  }
+
+  const canBuy = !isCB && nLots < meta.maxGrids && st.cash >= buyPx * 100;
+  const buyBudget = Math.min(meta.unitBudget, st.cash);
+  const buyShares = canBuy ? floor100(buyBudget, buyPx) : 0;
+  let buyStatus = 'ACTIVE';
+  let buyNote = `第 ${nLots + 1} 格 · 预计占用 ¥${f2(buyShares * buyPx)}`;
+  if (isCB) {
+    buyStatus = 'CB_STOP';
+    buyNote = '分位 ≥ 80% 熔断停买（防高位接盘）';
+  } else if (nLots >= meta.maxGrids) {
+    buyStatus = 'FULL';
+    buyNote = '已买满 10 格，停止补仓，专注等反弹止盈';
+  } else if (buyShares < 100) {
+    buyStatus = 'NO_CASH';
+    buyNote = `剩余现金 ¥${f2(st.cash)} 不足 1 手`;
+  }
+
+  let sellStatus = 'EMPTY', sellShares = 0, sellCostRef = 0, sellEstPnl = 0, sellEstPct = 0, sellNote = '';
+  if (nLots === 0) {
+    sellStatus = 'EMPTY';
+    sellNote = `空仓无货可卖；若第 1 格 ${f3(buyPx)} 成交，预计止盈位 ${f3(previewSellPx)}`;
+  } else if (topSellableLot) {
+    const refLot = topLot.sellable ? topLot : topSellableLot;
+    if (id === 'A') sellPx = r3(refLot.price * (1 + meta.step));
+    sellStatus = 'ACTIVE';
+    sellShares = refLot.shares;
+    sellCostRef = refLot.price;
+    sellEstPnl = (sellPx - refLot.price) * sellShares;
+    sellEstPct = refLot.price > 0 ? (sellPx / refLot.price - 1) * 100 : 0;
+    sellNote = topLot.sellable
+      ? `卖出第 ${nLots} 格 (成本 ${f3(refLot.price)}) · 预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)`
+      : `顶格 T+1 锁定；今日可先卖老格 ${sellShares} 股 (成本 ${f3(refLot.price)})，顶格明日挂 ${f3(id === 'A' ? r3(topLot.price * 1.015) : sellPx)}`;
+  } else {
+    sellStatus = 'T1_LOCKED';
+    sellShares = topLot.shares;
+    sellCostRef = topLot.price;
+    sellEstPnl = (sellPx - topLot.price) * sellShares;
+    sellEstPct = topLot.price > 0 ? (sellPx / topLot.price - 1) * 100 : 0;
+    sellNote = `今日新买受 T+1 锁定；今晚盘后/明早直接挂卖 ${sellShares} 股，预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)`;
+  }
+
+  const mktVal = totalShares * market.close;
+  const costBasis = lots.reduce((s, l) => s + l.price * l.shares, 0);
+  const avgCost = totalShares > 0 ? costBasis / totalShares : 0;
+  const unrealized = mktVal - costBasis;
+  const nav = st.cash + mktVal;
+  const totalPnl = nav - meta.budget;
+
+  return {
+    meta, st, nLots, totalShares, sellableShares, avgCost, mktVal, nav, unrealized, totalPnl,
+    buyPx, buyShares, buyStatus, buyNote,
+    sellPx: nLots === 0 ? previewSellPx : sellPx,
+    sellShares, sellStatus, sellNote, sellCostRef, sellEstPnl
+  };
+}
+
+function renderAll() {
+  const isCB = market.biasRank >= 80.0;
+  document.getElementById('placeholderBanner').style.display = market.isPlaceholder ? 'flex' : 'none';
+  document.getElementById('cbBanner').style.display = isCB ? 'flex' : 'none';
+
+  const badgeM = document.getElementById('badgeMarket');
+  if (market.isPlaceholder) {
+    badgeM.className = 'badge badge-warn';
+    badgeM.textContent = `示例行情 (${market.latestDate})`;
+  } else {
+    badgeM.className = 'badge badge-ok';
+    badgeM.textContent = `真实行情 ${market.latestDate} · 收 ${f3(market.close)}`;
+  }
+
+  const cfg = getGistCfg();
+  const badgeS = document.getElementById('badgeSync');
+  if (cfg.token && cfg.gistId) {
+    badgeS.className = 'badge badge-ok';
+    if (!badgeS.dataset.custom) badgeS.textContent = `☁️ Gist 已绑定 (${cfg.gistId.slice(0, 6)}...)`;
+  } else {
+    badgeS.className = 'badge';
+    badgeS.textContent = '☁️ 本地存储（点击配置 Gist 同步）';
+  }
+
+  const guides = ['A', 'B', 'C'].map(computeGuidance);
+  renderKpis(guides);
+  renderBuckets(guides);
+  renderBollTab();
+  renderTradesTab();
+  renderSnapshotsTab();
+}
+
+function renderKpis(guides) {
+  const totalBudget = 50000;
+  const totalNav = guides.reduce((s, g) => s + g.nav, 0);
+  const totalMkt = guides.reduce((s, g) => s + g.mktVal, 0);
+  const totalCash = guides.reduce((s, g) => s + g.st.cash, 0);
+  const totalRealized = guides.reduce((s, g) => s + g.st.realizedPnl, 0);
+  const totalUnreal = guides.reduce((s, g) => s + g.unrealized, 0);
+  const totalPnl = totalNav - totalBudget;
+  const pnlCls = totalPnl >= 0 ? 'up' : 'down';
+  const posPct = (totalMkt / totalNav) * 100;
+  const totalGrids = guides.reduce((s, g) => s + g.nLots, 0);
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">五万元三桶总净值</div>
+      <div class="kpi-val mono">¥${f2(totalNav)}</div>
+      <div class="kpi-sub">本金 ¥50,000 · 总盈亏 <span class="${pnlCls} mono">${totalPnl >= 0 ? '+' : ''}¥${f2(totalPnl)} (${totalPnl >= 0 ? '+' : ''}${f2(totalPnl / totalBudget * 100)}%)</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">持仓市值 / 仓位占比</div>
+      <div class="kpi-val mono">¥${f2(totalMkt)} <span style="font-size:14px;color:var(--accent);">(${f2(posPct)}%)</span></div>
+      <div class="kpi-sub">共持有 ${totalGrids} / 30 格 · 剩余现金 ¥${f2(totalCash)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">累计落袋 / 浮动盈亏</div>
+      <div class="kpi-val mono"><span class="${totalRealized >= 0 ? 'up' : 'down'}">${totalRealized >= 0 ? '+' : ''}¥${f2(totalRealized)}</span></div>
+      <div class="kpi-sub">持仓浮盈 <span class="${totalUnreal >= 0 ? 'up' : 'down'} mono">${totalUnreal >= 0 ? '+' : ''}¥${f2(totalUnreal)}</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">风控水位 (bias250 分位)</div>
+      <div class="kpi-val mono ${market.biasRank >= 80 ? 'up' : ''}">${Number(market.biasRank).toFixed(1)}%</div>
+      <div class="kpi-sub">${market.biasRank >= 80 ? '🚨 ≥80% 熔断停买中（允许卖）' : '✅ <80% 正常双边运行'}</div>
+    </div>
+  `;
+}
+
+function renderBuckets(guides) {
+  document.getElementById('bucketGrid').innerHTML = guides.map(g => {
+    const id = g.meta.id;
+    const pctPos = (g.nLots / g.meta.maxGrids) * 100;
+    const pnlCls = g.totalPnl >= 0 ? 'up' : 'down';
+    const buyLegCls = g.buyStatus === 'ACTIVE' ? 'leg leg-buy' : 'leg leg-idle';
+    const sellLegCls = (g.sellStatus === 'ACTIVE' || g.sellStatus === 'T1_LOCKED') ? 'leg leg-sell' : 'leg leg-idle';
+    const buyTitleBadge = g.buyStatus === 'ACTIVE'
+      ? '<span class="down">可挂买</span>'
+      : (g.buyStatus === 'CB_STOP' ? '<span class="up">熔断停买</span>' : '<span class="muted">暂停</span>');
+    const sellTitleBadge = g.sellStatus === 'ACTIVE'
+      ? '<span class="up">今日可挂卖</span>'
+      : (g.sellStatus === 'T1_LOCKED' ? '<span class="warn">明日 T+1 卖</span>' : '<span class="muted">空仓预览</span>');
+
+    const stackRows = g.st.lots.length === 0
+      ? `<tr><td colspan="5" style="text-align:center;" class="muted">当前 0 格空仓，等待第 1 格向下买入触发</td></tr>`
+      : g.st.lots.map((l, idx) => {
+          const targetS = id === 'A' ? r3(l.price * 1.015) : (id === 'B' ? market.bollHi : r3(market.close * 1.007));
+          const chg = (market.close / l.price - 1) * 100;
+          return `<tr>
+            <td class="mono">#${idx + 1} (${l.date.slice(5)})</td>
+            <td class="mono">${f3(l.price)}</td>
+            <td class="mono">${l.shares}</td>
+            <td class="mono ${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '+' : ''}${f2(chg)}%</td>
+            <td class="mono">${l.sellable ? '<span class="up">可卖 → ' + f3(targetS) + '</span>' : '<span class="warn">T+1锁 → ' + f3(targetS) + '</span>'}</td>
+          </tr>`;
+        }).reverse().join('');
+
+    return `
+      <div class="card">
+        <div class="space-between">
+          <div>
+            <h3>${g.meta.name}</h3>
+            <div class="muted">${g.meta.tag} · 配额 ¥${g.meta.budget.toLocaleString()}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="mono" style="font-weight:700;">${g.nLots} / ${g.meta.maxGrids} 格</div>
+            <div class="muted mono ${pnlCls}">${g.totalPnl >= 0 ? '+' : ''}¥${f2(g.totalPnl)}</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pctPos}%"></div></div>
+        <div class="muted" style="margin-top:-6px;">
+          持仓 <b class="mono" style="color:var(--text)">${g.totalShares}</b> 股 (均价 ${g.avgCost > 0 ? f3(g.avgCost) : '--'}) · 可用现金 <b class="mono" style="color:var(--text)">¥${f2(g.st.cash)}</b> · 已落袋 <span class="${g.st.realizedPnl >= 0 ? 'up' : 'down'} mono">${g.st.realizedPnl >= 0 ? '+' : ''}¥${f2(g.st.realizedPnl)}</span>
+        </div>
+        <div class="next-box">
+          <div class="${buyLegCls}">
+            <div class="leg-title"><span>⬇️ 下一步·向下买入</span>${buyTitleBadge}</div>
+            <div class="leg-price mono">${g.buyStatus === 'ACTIVE' ? f3(g.buyPx) : '不挂买'}</div>
+            <div class="leg-detail">${g.buyStatus === 'ACTIVE' ? `挂买 <b class="mono">${g.buyShares}</b> 股 · ` : ''}${g.buyNote}</div>
+          </div>
+          <div class="${sellLegCls}">
+            <div class="leg-title"><span>⬆️ 下一步·向上卖出</span>${sellTitleBadge}</div>
+            <div class="leg-price mono">${f3(g.sellPx)}</div>
+            <div class="leg-detail">${g.sellShares > 0 ? `挂卖 <b class="mono">${g.sellShares}</b> 股 · ` : ''}${g.sellNote}</div>
+          </div>
+        </div>
+        <div class="exec-row">
+          <div class="exec-box">
+            <div class="muted">记录成交买入（可微调实际价/股）</div>
+            <div class="mini-inputs">
+              <input id="buyPx_${id}" type="number" step="0.001" value="${f3(g.buyPx)}" />
+              <input id="buySh_${id}" type="number" step="100" value="${g.buyShares || floor100(g.meta.unitBudget, g.buyPx)}" />
+            </div>
+            <button class="btn-buy btn-sm" onclick="execBuy('${id}')" ${g.nLots >= g.meta.maxGrids ? 'disabled' : ''}>✅ 记录买入 (+1格)</button>
+          </div>
+          <div class="exec-box">
+            <div class="muted">记录成交卖出（LIFO 出栈）</div>
+            <div class="mini-inputs">
+              <input id="sellPx_${id}" type="number" step="0.001" value="${f3(g.sellPx)}" />
+              <input id="sellSh_${id}" type="number" step="100" value="${g.sellShares || 0}" />
+            </div>
+            <button class="btn-sell btn-sm" onclick="execSell('${id}')" ${g.sellableShares <= 0 ? 'disabled' : ''}>💰 记录卖出 (-1格)</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto; max-height:175px;">
+          <table>
+            <thead><tr><th>格号</th><th>成本</th><th>股数</th><th>浮盈</th><th>状态 / 目标卖价</th></tr></thead>
+            <tbody>${stackRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function execBuy(id) {
+  const st = ledger.buckets[id];
+  const meta = BUCKET_META[id];
+  if (st.lots.length >= meta.maxGrids) return showToast('已达 10 格上限');
+  const px = r3(parseFloat(document.getElementById('buyPx_' + id).value));
+  const sh = Math.floor(parseInt(document.getElementById('buySh_' + id).value, 10) / 100) * 100;
+  if (!(px > 0) || sh < 100) return showToast('请输入有效买入价和整百股数');
+  const cost = px * sh;
+  if (cost > st.cash + 0.01) return showToast(`现金不足（需 ¥${f2(cost)}，剩 ¥${f2(st.cash)}）`);
+
+  const lot = { id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), date: market.latestDate, price: px, shares: sh, sellable: false };
+  st.lots.push(lot);
+  st.cash = Math.max(0, st.cash - cost);
+  ledger.trades.unshift({
+    id: lot.id, ts: new Date().toLocaleString('zh-CN', { hour12: false }),
+    date: market.latestDate, bucket: id, side: 'BUY', price: px, shares: sh, amount: cost, pnl: 0, lotRef: lot
+  });
+
+  saveLocalLedger();
+  renderAll();
+  const nextSell = id === 'A' ? r3(px * 1.015) : (id === 'B' ? market.bollHi : r3(market.close * 1.007));
+  showToast(`已记录 ${id} 买入 ${sh} 股 @ ${f3(px)}；下一步明日 T+1 止盈位 ${f3(nextSell)}`);
+  autoPushGistIfConfigured();
+}
+
+function execSell(id) {
+  const st = ledger.buckets[id];
+  const idx = st.lots.map(l => l.sellable).lastIndexOf(true);
+  if (idx === -1) return showToast('当前无可卖份额（新买筹码需解锁 T+1）');
+
+  const targetLot = st.lots[idx];
+  const px = r3(parseFloat(document.getElementById('sellPx_' + id).value));
+  if (!(px > 0)) return showToast('请输入有效卖出价');
+
+  const sh = targetLot.shares;
+  const amount = px * sh;
+  const pnl = (px - targetLot.price) * sh;
+
+  st.lots.splice(idx, 1);
+  st.cash += amount;
+  st.realizedPnl += pnl;
+
+  ledger.trades.unshift({
+    id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    ts: new Date().toLocaleString('zh-CN', { hour12: false }),
+    date: market.latestDate, bucket: id, side: 'SELL', price: px, shares: sh, amount, pnl,
+    poppedLot: targetLot, poppedIdx: idx
+  });
+
+  saveLocalLedger();
+  renderAll();
+  showToast(`已记录 ${id} 卖出 ${sh} 股 @ ${f3(px)}，落袋 ${pnl >= 0 ? '+' : ''}¥${f2(pnl)}`);
+  autoPushGistIfConfigured();
+}
+
+function undoLastTrade() {
+  if (ledger.trades.length === 0) return showToast('暂无可撤销记录');
+  const t = ledger.trades.shift();
+  const st = ledger.buckets[t.bucket];
+  if (t.side === 'BUY') {
+    const idx = st.lots.findIndex(l => l.id === t.id);
+    if (idx !== -1) st.lots.splice(idx, 1);
+    st.cash += t.amount;
+  } else if (t.side === 'SELL') {
+    if (t.poppedLot) st.lots.splice(Math.min(t.poppedIdx ?? st.lots.length, st.lots.length), 0, t.poppedLot);
+    st.cash -= t.amount;
+    st.realizedPnl -= t.pnl;
+  }
+  saveLocalLedger();
+  renderAll();
+  showToast(`已撤销上一笔 ${t.bucket} ${t.side === 'BUY' ? '买入' : '卖出'}`);
+  autoPushGistIfConfigured();
+}
+
+function unlockNextDay() {
+  let cnt = 0;
+  ['A', 'B', 'C'].forEach(k => ledger.buckets[k].lots.forEach(l => { if (!l.sellable) { l.sellable = true; cnt++; } }));
+  saveLocalLedger();
+  renderAll();
+  showToast(cnt > 0 ? `已解锁 ${cnt} 格 T+1 持仓，现可挂今日卖单` : '当前没有处于 T+1 锁定的持仓');
+  if (cnt > 0) autoPushGistIfConfigured();
+}
+
+function copyDailyOrders() {
+  const guides = ['A', 'B', 'C'].map(computeGuidance);
+  const lines = [
+    `【512890 红利低波 · 五万元三桶纯网格挂单清单】`,
+    `基准日: ${market.latestDate} | 昨收: ${f3(market.close)} | BOLL: [${f3(market.bollLo)}, ${f3(market.bollHi)}] | bias250分位: ${Number(market.biasRank).toFixed(1)}% ${market.biasRank >= 80 ? '(⚠️高位熔断停买)' : '(正常)'}`,
+    `--------------------------------------------------`
+  ];
+  guides.forEach(g => {
+    const buyStr = g.buyStatus === 'ACTIVE' ? `买 ${g.buyShares}股 @ ${f3(g.buyPx)} (第${g.nLots + 1}格)` : `不挂买 (${g.buyNote})`;
+    const sellStr = g.sellStatus === 'ACTIVE'
+      ? `今日卖 ${g.sellShares}股 @ ${f3(g.sellPx)}`
+      : (g.sellStatus === 'T1_LOCKED' ? `明日T+1卖 ${g.sellShares}股 @ ${f3(g.sellPx)}` : `空仓无卖单 (成交后目标 ${f3(g.sellPx)})`);
+    lines.push(`${g.meta.name} [${g.nLots}/10格]:`);
+    lines.push(`  ⬇️ ${buyStr}`);
+    lines.push(`  ⬆️ ${sellStr}`);
+  });
+  const text = lines.join('\n');
+  navigator.clipboard?.writeText(text).then(() => showToast('已复制三桶双边挂单清单到剪贴板'), () => alert(text));
+}
+
+function renderBollTab() {
+  const rows = market.recent25 || [];
+  document.getElementById('bollMeta').textContent =
+    `最新收盘 ${f3(market.close)} | MA20 ${f3(market.ma20)} | 下轨 ${f3(market.bollLo)} | 上轨 ${f3(market.bollHi)} | 60日均振幅 ${market.amp60 ?? '--'}%`;
+
+  const tbody = document.getElementById('recentTableBody');
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;" class="muted">暂无逐日历史明细，运行一次 GitHub Actions 后自动填充近 25 日真实数据</td></tr>';
+    document.getElementById('bollChart').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = [...rows].reverse().map(r => `
+    <tr>
+      <td class="mono">${r.date}</td>
+      <td class="mono">${f3(r.open)}</td>
+      <td class="mono">${f3(r.high)}</td>
+      <td class="mono">${f3(r.low)}</td>
+      <td class="mono" style="font-weight:700;">${f3(r.close)}</td>
+      <td class="mono">${r.ma20 != null ? Number(r.ma20).toFixed(4) : '--'}</td>
+      <td class="mono down">${r.lower_d1 != null ? f3(r.lower_d1) : '--'}</td>
+      <td class="mono up">${r.upper_d1 != null ? f3(r.upper_d1) : '--'}</td>
+    </tr>
+  `).join('');
+
+  const valid = rows.filter(r => r.upper_d1 != null && r.lower_d1 != null);
+  if (valid.length < 3) return;
+  const W = 760, H = 200, P = 28;
+  const useD1 = market.ddof === '1';
+  const ups = valid.map(r => useD1 ? r.upper_d1 : r.upper_d0);
+  const los = valid.map(r => useD1 ? r.lower_d1 : r.lower_d0);
+  const cls = valid.map(r => r.close);
+  const minY = Math.min(...los, ...cls) * 0.996;
+  const maxY = Math.max(...ups, ...cls) * 1.004;
+  const sx = i => P + (i / (valid.length - 1)) * (W - 2 * P);
+  const sy = v => H - P - ((v - minY) / (maxY - minY || 1)) * (H - 2 * P);
+  const poly = arr => arr.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+  const areaPts = ups.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ') + ' ' +
+                  los.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).reverse().join(' ');
+
+  document.getElementById('bollChart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-height:210px; background:#0d1526; border-radius:8px; border:1px solid var(--border);">
+      <polygon points="${areaPts}" fill="rgba(56,189,248,0.09)" />
+      <polyline fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3" points="${poly(ups)}" />
+      <polyline fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4 3" points="${poly(los)}" />
+      <polyline fill="none" stroke="#f8fafc" stroke-width="2.2" points="${poly(cls)}" />
+      <text x="${P}" y="16" fill="#94a3b8" font-size="11">红虚线=BOLL上轨(卖) · 白实线=前复权收盘 · 绿虚线=BOLL下轨(买)</text>
+      <text x="${W - P - 75}" y="${sy(ups[ups.length-1]) - 4}" fill="#ef4444" font-size="11">上轨 ${f3(ups[ups.length-1])}</text>
+      <text x="${W - P - 75}" y="${sy(los[los.length-1]) + 12}" fill="#22c55e" font-size="11">下轨 ${f3(los[los.length-1])}</text>
+    </svg>
+  `;
+}
+
+function renderTradesTab() {
+  const tbody = document.getElementById('tradeTableBody');
+  if (ledger.trades.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;" class="muted">暂无成交记录</td></tr>';
+    return;
+  }
+  tbody.innerHTML = ledger.trades.map(t => `
+    <tr>
+      <td class="mono">${t.date} <span class="muted">${(t.ts || '').slice(-8)}</span></td>
+      <td>方案 ${t.bucket}</td>
+      <td>${t.side === 'BUY' ? '<span class="down">买入</span>' : '<span class="up">卖出</span>'}</td>
+      <td class="mono">${f3(t.price)}</td>
+      <td class="mono">${t.shares}</td>
+      <td class="mono">¥${f2(t.amount)}</td>
+      <td class="mono ${t.pnl > 0 ? 'up' : (t.pnl < 0 ? 'down' : 'muted')}">${t.side === 'SELL' ? (t.pnl >= 0 ? '+' : '') + '¥' + f2(t.pnl) : '--'}</td>
+    </tr>
+  `).join('');
+}
+
+function recordDailySnapshot() {
+  const guides = ['A', 'B', 'C'].map(computeGuidance);
+  const totalNav = guides.reduce((s, g) => s + g.nav, 0);
+  const totalMkt = guides.reduce((s, g) => s + g.mktVal, 0);
+  const realized = guides.reduce((s, g) => s + g.st.realizedPnl, 0);
+  const snap = {
+    date: market.latestDate,
+    close: market.close,
+    nav: Number(totalNav.toFixed(2)),
+    pnl: Number((totalNav - 50000).toFixed(2)),
+    posPct: Number(((totalMkt / totalNav) * 100).toFixed(1)),
+    realized: Number(realized.toFixed(2)),
+    grids: `${guides[0].nLots}/${guides[1].nLots}/${guides[2].nLots}`
+  };
+  const idx = ledger.snapshots.findIndex(s => s.date === snap.date);
+  if (idx >= 0) ledger.snapshots[idx] = snap;
+  else ledger.snapshots.push(snap);
+  ledger.snapshots.sort((a, b) => a.date.localeCompare(b.date));
+  saveLocalLedger();
+  renderAll();
+  showToast(`已记录 ${snap.date} 收盘快照（净值 ¥${f2(snap.nav)}）`);
+  autoPushGistIfConfigured();
+}
+
+function renderSnapshotsTab() {
+  const snaps = ledger.snapshots || [];
+  const tbody = document.getElementById('snapTableBody');
+  if (snaps.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;" class="muted">点击上方「打卡记录今日收盘快照」开始积累每日曲线</td></tr>';
+    document.getElementById('navChart').innerHTML = '';
+    return;
+  }
+  tbody.innerHTML = [...snaps].reverse().map(s => `
+    <tr>
+      <td class="mono">${s.date}</td>
+      <td class="mono">${f3(s.close)}</td>
+      <td class="mono">¥${f2(s.nav)}</td>
+      <td class="mono ${s.pnl >= 0 ? 'up' : 'down'}">${s.pnl >= 0 ? '+' : ''}¥${f2(s.pnl)}</td>
+      <td class="mono">${s.posPct}%</td>
+      <td class="mono ${s.realized >= 0 ? 'up' : 'down'}">${s.realized >= 0 ? '+' : ''}¥${f2(s.realized)}</td>
+      <td class="mono">${s.grids}</td>
+    </tr>
+  `).join('');
+
+  if (snaps.length >= 2) {
+    const W = 760, H = 180, P = 28;
+    const navs = snaps.map(s => s.nav);
+    const minY = Math.min(...navs, 49500);
+    const maxY = Math.max(...navs, 50500);
+    const sx = i => P + (i / (snaps.length - 1)) * (W - 2 * P);
+    const sy = v => H - P - ((v - minY) / (maxY - minY || 1)) * (H - 2 * P);
+    const pts = navs.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+    const baseY = sy(50000);
+    document.getElementById('navChart').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-height:190px; background:#0d1526; border-radius:8px; border:1px solid var(--border);">
+        <line x1="${P}" y1="${baseY}" x2="${W-P}" y2="${baseY}" stroke="#475569" stroke-dasharray="4 4" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${pts}" />
+        <text x="${P}" y="16" fill="#94a3b8" font-size="11">总净值曲线 (虚线=¥50,000 本金线)</text>
+      </svg>
+    `;
+  }
+}
+
+function openSyncModal() {
+  const cfg = getGistCfg();
+  document.getElementById('cfgToken').value = cfg.token || '';
+  document.getElementById('cfgGistId').value = cfg.gistId || '';
+  document.getElementById('syncModal').classList.add('open');
+}
+function closeSyncModal() { document.getElementById('syncModal').classList.remove('open'); }
+
+function saveGistConfig() {
+  const token = document.getElementById('cfgToken').value.trim();
+  const gistId = document.getElementById('cfgGistId').value.trim();
+  localStorage.setItem(STORAGE_GIST, JSON.stringify({ token, gistId }));
+  renderAll();
+  showToast('Gist 配置已保存到当前浏览器');
+}
+
+async function createPrivateGist() {
+  const token = document.getElementById('cfgToken').value.trim();
+  if (!token) return showToast('请先粘贴 GitHub Token（需勾选 gist 权限）');
+  try {
+    const resp = await fetch('https://api.github.com/gists', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        description: '512890 红利低波五万元三桶纯网格账本（私有）',
+        public: false,
+        files: { [GIST_FILENAME]: { content: JSON.stringify(ledger, null, 2) } }
+      })
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    document.getElementById('cfgGistId').value = data.id;
+    localStorage.setItem(STORAGE_GIST, JSON.stringify({ token, gistId: data.id }));
+    renderAll();
+    showToast(`私有 Gist 创建并绑定成功！ID: ${data.id.slice(0, 8)}...`);
+  } catch (e) {
+    showToast('创建失败：请检查 Token 是否勾选了 gist 权限 (' + e.message + ')');
+  }
+}
+
+async function pushToGist(notify = false) {
+  const cfg = getGistCfg();
+  if (!cfg.token || !cfg.gistId) {
+    if (notify) showToast('请先配置 Token 和 Gist ID');
+    return;
+  }
+  const badge = document.getElementById('badgeSync');
+  try {
+    const resp = await fetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId), {
+      method: 'PATCH',
+      headers: {
+        'Authorization': 'Bearer ' + cfg.token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        files: { [GIST_FILENAME]: { content: JSON.stringify(ledger, null, 2) } }
+      })
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    badge.className = 'badge badge-ok';
+    badge.dataset.custom = '1';
+    badge.textContent = `☁️ 已同步 ${t}`;
+    if (notify) showToast('账本已推送到私有 Gist');
+  } catch (e) {
+    badge.className = 'badge badge-warn';
+    badge.dataset.custom = '1';
+    badge.textContent = '⚠️ 同步失败(已存本地)';
+    if (notify) showToast('云端推送失败: ' + e.message);
+  }
+}
+
+function autoPushGistIfConfigured() {
+  const cfg = getGistCfg();
+  if (cfg.token && cfg.gistId) pushToGist(false);
+}
+
+async function pullFromGist(silent = false) {
+  const cfg = getGistCfg();
+  if (!cfg.token || !cfg.gistId) {
+    if (!silent) showToast('请先配置 Token 和 Gist ID');
+    return;
+  }
+  try {
+    const resp = await fetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId), {
+      headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const file = data.files && data.files[GIST_FILENAME];
+    if (!file || !file.content) throw new Error('Gist 中未找到 ' + GIST_FILENAME);
+    const remote = JSON.parse(file.content);
+    if (!remote.buckets || !remote.buckets.A) throw new Error('账本格式无效');
+    ledger = remote;
+    saveLocalLedger();
+    autoUnlockT1ByDate();
+    renderAll();
+    const badge = document.getElementById('badgeSync');
+    badge.className = 'badge badge-ok';
+    badge.dataset.custom = '1';
+    badge.textContent = '☁️ 已拉取云端账本';
+    if (!silent) showToast('已从私有 Gist 同步最新账本');
+  } catch (e) {
+    if (!silent) showToast('拉取失败: ' + e.message);
+  }
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function downloadBlob(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function exportLedgerJson() {
+  downloadBlob(JSON.stringify(ledger, null, 2), `ledger_512890_${market.latestDate}.json`, 'application/json');
+}
+
+function importLedgerJson(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (!obj.buckets || !obj.buckets.A) throw new Error('无效结构');
+      ledger = obj;
+      saveLocalLedger();
+      renderAll();
+      showToast('已导入本地 JSON 账本');
+      autoPushGistIfConfigured();
+    } catch (err) { showToast('导入失败：' + err.message); }
+  };
+  reader.readAsText(f);
+}
+
+function exportTradesCsv() {
+  const header = '日期,时间,方案,方向,成交价,股数,金额,已实现盈亏\n';
+  const rows = ledger.trades.map(t => `${t.date},${t.ts},方案${t.bucket},${t.side},${t.price},${t.shares},${t.amount.toFixed(2)},${t.pnl.toFixed(2)}`).join('\n');
+  downloadBlob('\ufeff' + header + rows, `trades_512890_${market.latestDate}.csv`, 'text/csv;charset=utf-8');
+}
+
+function exportSnapshotsCsv() {
+  const header = '日期,收盘价,总净值,总盈亏,总仓位%,已实现盈亏,A/B/C格数\n';
+  const rows = ledger.snapshots.map(s => `${s.date},${s.close},${s.nav},${s.pnl},${s.posPct},${s.realized},${s.grids}`).join('\n');
+  downloadBlob('\ufeff' + header + rows, `snapshots_512890_${market.latestDate}.csv`, 'text/csv;charset=utf-8');
+}
+
+function resetAllLedger() {
+  if (!confirm('确认将三桶账本重置为初始 5 万元空仓状态？（建议先导出备份）')) return;
+  ledger = defaultLedger();
+  saveLocalLedger();
+  renderAll();
+  showToast('已重置为初始 5 万元空仓状态');
+  autoPushGistIfConfigured();
+}
+
+(async function init() {
+  await reloadMarketJson();
+  const cfg = getGistCfg();
+  if (cfg.token && cfg.gistId) {
+    await pullFromGist(true);
+  }
+})();
+</script>
+</body>
+</html>
