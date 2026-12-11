@@ -1,22 +1,167 @@
 #!/usr/bin/env python3
 """
-512890.SS (红利低波ETF) 每日盘后行情与技术指标自动更新脚本
-数据源: Yahoo Finance (海外/GitHub Actions 稳定直连，不依赖 akshare)
+512890 (红利低波ETF) 每日盘后行情与技术指标自动更新脚本
+主数据源: 腾讯证券公开前复权日K (web.ifzq.gtimg.cn) + 实时收盘快照补齐 (qt.gtimg.cn)
+          海外/GitHub Actions 稳定直连，每天 15:15 即可拿到当日真实收盘价，且前复权口径更贴近国内券商
+备用数据源: Yahoo Finance (yfinance)，仅在腾讯接口异常时自动降级兜底
 输出: data/market_data.json
 """
 import json
 import os
 import time
+import urllib.request
 from datetime import datetime, timezone, timedelta
 
 import pandas as pd
-import yfinance as yf
 
-TICKER = "512890.SS"
+CODE = "512890"
+TX_SYMBOL = "sh512890"
+YF_TICKER = "512890.SS"
 OUTPUT_PATH = os.path.join("data", "market_data.json")
+TZ_BJ = timezone(timedelta(hours=8))
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Referer": "https://gu.qq.com/",
+}
 
 
-def fetch_history(ticker: str, retries: int = 3) -> pd.DataFrame:
+def _http_get(url: str, encoding: str = "utf-8", timeout: int = 15) -> str:
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+    return raw.decode(encoding, errors="ignore")
+
+
+def fetch_tencent_quote(symbol: str) -> dict | None:
+    """拉取腾讯实时行情快照，用于 15:05~15:30 补齐 fqkline 尚未归档的当日收盘K线"""
+    url = f"https://qt.gtimg.cn/q={symbol}"
+    try:
+        text = _http_get(url, encoding="gbk", timeout=10)
+        if '="' not in text:
+            return None
+        payload = text.split('="', 1)[1].rsplit('"', 1)[0]
+        parts = payload.split("~")
+        if len(parts) < 35:
+            return None
+        ts_str = parts[30].strip()  # 形如 20261211150003
+        if len(ts_str) < 12 or not ts_str[:8].isdigit():
+            return None
+
+        quote_date = f"{ts_str[:4]}-{ts_str[4:6]}-{ts_str[6:8]}"
+        hhmm = ts_str[8:12]
+        close_px = float(parts[3])
+        open_px = float(parts[5])
+        high_px = float(parts[33])
+        low_px = float(parts[34])
+        vol = float(parts[6]) if parts[6] else 0.0
+
+        if close_px <= 0 or open_px <= 0:
+            return None
+        if high_px <= 0:
+            high_px = max(open_px, close_px)
+        if low_px <= 0:
+            low_px = min(open_px, close_px)
+
+        return {
+            "date": quote_date,
+            "hhmm": hhmm,
+            "open": open_px,
+            "high": high_px,
+            "low": low_px,
+            "close": close_px,
+            "volume": vol,
+        }
+    except Exception as exc:
+        print(f"[WARN] 腾讯实时快照拉取失败: {exc}")
+        return None
+
+
+def fetch_tencent_history(symbol: str, start_year: int = 2018) -> tuple[pd.DataFrame, str]:
+    """
+    按 2 年分段拉取腾讯前复权日K（单次上限约 640 根，分段可完整拿全 2018 至今历史以准确计算 bias250 分位）
+    注意：腾讯 fqkline 字段顺序为 [日期, 开盘, 收盘, 最高, 最低, 成交量]
+    """
+    now_bj = datetime.now(TZ_BJ)
+    cur_year = now_bj.year
+    rows = []
+
+    y = start_year
+    while y <= cur_year:
+        y_end = min(y + 1, cur_year)
+        start_str = f"{y}-01-01"
+        end_str = f"{y_end}-12-31"
+        url = (
+            "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+            f"?param={symbol},day,{start_str},{end_str},640,qfq"
+        )
+        chunk_ok = False
+        for attempt in range(3):
+            try:
+                text = _http_get(url, encoding="utf-8", timeout=15)
+                obj = json.loads(text)
+                node = obj.get("data", {}).get(symbol, {})
+                klist = node.get("qfqday") or node.get("day") or []
+                for item in klist:
+                    if len(item) < 6:
+                        continue
+                    rows.append({
+                        "date": item[0],
+                        "open": float(item[1]),
+                        "close": float(item[2]),
+                        "high": float(item[3]),
+                        "low": float(item[4]),
+                        "volume": float(item[5]),
+                    })
+                chunk_ok = True
+                break
+            except Exception as exc:
+                print(f"[WARN] 腾讯日K分段 {start_str}~{end_str} 第 {attempt + 1} 次失败: {exc}")
+                time.sleep(1.5 * (attempt + 1))
+        if not chunk_ok:
+            raise RuntimeError(f"腾讯日K分段 {start_str}~{end_str} 拉取失败")
+        y += 2
+        time.sleep(0.2)
+
+    if len(rows) < 60:
+        raise RuntimeError(f"腾讯日K返回条数过少: {len(rows)}")
+
+    df = pd.DataFrame(rows)
+    df["date"] = pd.to_datetime(df["date"])
+    df = df.dropna(subset=["open", "high", "low", "close"]).query("close > 0")
+    df = df.drop_duplicates(subset=["date"], keep="last").sort_values("date").reset_index(drop=True)
+
+    source_tag = "tencent_qfq"
+
+    # 若今日已收盘(>=14:59)或快照日期晚于日K最后一天，用 qt.gtimg.cn 实时收盘快照补齐最后一行
+    quote = fetch_tencent_quote(symbol)
+    if quote:
+        q_dt = pd.to_datetime(quote["date"])
+        last_dt = df["date"].iloc[-1]
+        today_str = now_bj.strftime("%Y-%m-%d")
+        is_closed = (quote["date"] < today_str) or (quote["hhmm"] >= "1459")
+        if is_closed and q_dt >= last_dt:
+            new_row = {
+                "date": q_dt,
+                "open": quote["open"],
+                "high": quote["high"],
+                "low": quote["low"],
+                "close": quote["close"],
+                "volume": quote["volume"],
+            }
+            if q_dt == last_dt:
+                for col, val in new_row.items():
+                    df.loc[df.index[-1], col] = val
+            else:
+                df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
+                source_tag = "tencent_qfq+qt"
+
+    return df, source_tag
+
+
+def fetch_yfinance_fallback(ticker: str, retries: int = 2) -> tuple[pd.DataFrame, str]:
+    import yfinance as yf
+
     last_err = None
     for attempt in range(retries):
         try:
@@ -30,14 +175,22 @@ def fetch_history(ticker: str, retries: int = 3) -> pd.DataFrame:
                 df = df.dropna(subset=["open", "high", "low", "close"]).query("close > 0")
                 df = df.drop_duplicates(subset=["date"], keep="last").sort_values("date").reset_index(drop=True)
                 if len(df) >= 60:
-                    return df
+                    return df, "yfinance_fallback"
         except Exception as exc:
             last_err = exc
         time.sleep(2 * (attempt + 1))
-    raise RuntimeError(f"无法拉取 {ticker} 历史数据: {last_err}")
+    raise RuntimeError(f"备用源 yfinance 也拉取失败: {last_err}")
 
 
-def compute_metrics(df: pd.DataFrame) -> dict:
+def fetch_history() -> tuple[pd.DataFrame, str]:
+    try:
+        return fetch_tencent_history(TX_SYMBOL)
+    except Exception as exc:
+        print(f"[WARN] 腾讯主源失败，自动降级到 yfinance: {exc}")
+        return fetch_yfinance_fallback(YF_TICKER)
+
+
+def compute_metrics(df: pd.DataFrame, data_source: str) -> dict:
     c = df["close"]
     h = df["high"]
     l = df["low"]
@@ -101,13 +254,13 @@ def compute_metrics(df: pd.DataFrame) -> dict:
             "lower_d0": round(float(r["lower_d0"]), 3) if pd.notna(r["lower_d0"]) else None,
         })
 
-    tz_bj = timezone(timedelta(hours=8))
     return {
-        "ticker": TICKER,
-        "code": "512890",
+        "ticker": YF_TICKER,
+        "code": CODE,
         "name": "红利低波ETF",
+        "data_source": data_source,
         "is_placeholder": False,
-        "updated_at_bjt": datetime.now(tz_bj).strftime("%Y-%m-%d %H:%M:%S"),
+        "updated_at_bjt": datetime.now(TZ_BJ).strftime("%Y-%m-%d %H:%M:%S"),
         "latest_date": latest["date"].strftime("%Y-%m-%d"),
         "history_start": df["date"].iloc[0].strftime("%Y-%m-%d"),
         "history_days": int(len(df)),
@@ -127,14 +280,14 @@ def compute_metrics(df: pd.DataFrame) -> dict:
 
 
 def main():
-    df = fetch_history(TICKER)
-    payload = compute_metrics(df)
+    df, data_source = fetch_history()
+    payload = compute_metrics(df, data_source)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(
-        f"[OK] {payload['code']} 最新交易日 {payload['latest_date']} | "
-        f"收盘 {payload['close']:.3f} ({payload['daily_chg_pct']:+.2f}%) | "
+        f"[OK] ({data_source}) {payload['code']} 最新交易日 {payload['latest_date']} | "
+        f"历史 {payload['history_days']} 天 | 收盘 {payload['close']:.3f} ({payload['daily_chg_pct']:+.2f}%) | "
         f"BOLL(ddof=1): [{payload['boll_ddof1']['lower']:.3f}, {payload['boll_ddof1']['upper']:.3f}] | "
         f"bias250分位: {payload['bias250_rank']}%"
     )
