@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>512890 红利低波 · 五万元三桶纯网格工作台</title>
+  <title>512890 & 515100 双标的纯网格工作台（价差过滤 · 无资金上限）</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -12,6 +12,7 @@
       --border: #263248;
       --text: #f1f5f9;
       --muted: #94a3b8;
+      /* A股红涨绿跌 */
       --up: #ef4444;
       --up-bg: rgba(239, 68, 68, 0.12);
       --up-border: rgba(239, 68, 68, 0.35);
@@ -19,6 +20,7 @@
       --down-bg: rgba(34, 197, 94, 0.12);
       --down-border: rgba(34, 197, 94, 0.35);
       --accent: #38bdf8;
+      --purple: #a78bfa;
       --warn: #f59e0b;
       --warn-bg: rgba(245, 158, 11, 0.13);
       --radius: 12px;
@@ -31,10 +33,10 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .container { max-width: 1280px; margin: 0 auto; padding: 18px 16px 60px; }
-    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 18px 16px 60px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .space-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    h1 { font-size: 20px; margin: 0; font-weight: 700; }
+    h1 { font-size: 19px; margin: 0; font-weight: 700; }
     h2 { font-size: 16px; margin: 0 0 10px; font-weight: 600; }
     h3 { font-size: 15px; margin: 0; font-weight: 600; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -85,7 +87,8 @@
     }
     .badge-ok { border-color: rgba(34,197,94,0.4); color: #86efac; background: rgba(34,197,94,0.1); }
     .badge-warn { border-color: rgba(245,158,11,0.45); color: #fcd34d; background: rgba(245,158,11,0.13); }
-    .badge-danger { border-color: var(--up-border); color: #fca5a5; background: var(--up-bg); }
+    .badge-512890 { border-color: rgba(56,189,248,0.45); color: #7dd3fc; background: rgba(56,189,248,0.12); }
+    .badge-515100 { border-color: rgba(167,139,250,0.45); color: #ddd6fe; background: rgba(167,139,250,0.14); }
 
     .banner {
       padding: 10px 14px;
@@ -98,12 +101,11 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .banner-danger { background: var(--up-bg); border: 1px solid var(--up-border); color: #fecaca; }
     .banner-warn { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.4); color: #fde68a; }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -117,30 +119,39 @@
     .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
     .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .market-bar {
+    .market-panel {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 12px 14px;
       margin-bottom: 14px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: flex-end;
+      flex-direction: column;
+      gap: 10px;
     }
-    .field { display: flex; flex-direction: column; gap: 4px; min-width: 118px; }
+    .market-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+    }
+    .field { display: flex; flex-direction: column; gap: 3px; min-width: 96px; }
     .field label { font-size: 11px; color: var(--muted); }
     .field input, .field select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 8px;
+      padding: 5px 8px;
       border-radius: 7px;
       font-size: 13px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       width: 100%;
     }
-    .field input:focus { outline: none; border-color: var(--accent); }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn { padding: 8px 14px; border-radius: 9px; background: var(--panel); }
@@ -150,9 +161,11 @@
 
     .bucket-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
       gap: 14px;
     }
+    @media (max-width: 560px) { .bucket-grid { grid-template-columns: 1fr; } }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -160,16 +173,31 @@
       padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
-    .progress-track {
-      height: 7px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
+    .card-515100 { border-color: rgba(167, 139, 250, 0.42); }
+
+    .cfg-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.65);
       border: 1px solid var(--border);
+      font-size: 12px;
     }
-    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s; }
+    .cfg-strip label { color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+    .cfg-strip input, .cfg-strip select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+    }
 
     .next-box {
       background: #0d1526;
@@ -184,10 +212,11 @@
     .leg { border-radius: 8px; padding: 9px 10px; border: 1px solid var(--border); }
     .leg-buy { background: var(--down-bg); border-color: var(--down-border); }
     .leg-sell { background: var(--up-bg); border-color: var(--up-border); }
+    .leg-warn { background: var(--warn-bg); border-color: rgba(245,158,11,0.45); }
     .leg-idle { background: rgba(148,163,184,0.06); border-color: var(--border); }
-    .leg-title { font-size: 11px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .leg-title { font-size: 11px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 6px; }
     .leg-price { font-size: 18px; font-weight: 700; }
-    .leg-detail { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .leg-detail { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
 
     .exec-row {
       display: grid;
@@ -251,71 +280,80 @@
   <div class="topbar space-between">
     <div>
       <div class="row">
-        <h1>512890 红利低波 · 五万元三桶纯网格工作台</h1>
+        <h1>512890 & 515100 双标的纯网格工作台</h1>
         <span id="badgeMarket" class="badge">加载行情中...</span>
-        <span id="badgeSync" class="badge">☁️ 未配置云同步</span>
+        <span id="badgeSync" class="badge">☁️ 本地存储</span>
       </div>
       <div class="muted" style="margin-top:4px;">
-        0 底仓纯网格 · 红涨绿跌 · 盘前按昨收自动出双边挂单 · 私有 Gist 多端实时同步
+        无总资金上限（仅记录已买入金额） · 512890 (ATR + BOLL价差过滤 + ±0.7%) + 515100 (BOLL价差过滤) · 红涨绿跌 · 私有 Gist 云同步
       </div>
     </div>
     <div class="row">
       <button onclick="copyDailyOrders()" class="btn-primary">📋 一键复制今日挂单</button>
-      <button onclick="unlockNextDay()" class="btn-warn">🔓 解锁 T+1 (次日开盘)</button>
-      <button onclick="openSyncModal()">☁️ Gist 云同步设置</button>
+      <button onclick="unlockNextDay()" class="btn-warn">🔓 解锁 T+1</button>
+      <button onclick="openSyncModal()">☁️ Gist 云同步</button>
     </div>
   </div>
 
   <div id="placeholderBanner" class="banner banner-warn" style="display:none;">
-    <span>⚠️ 当前读取的是初始示例行情，请先在 GitHub 仓库的 <b>Actions</b> 页手动运行一次 <b>Update 512890 Market Data</b>（或直接在下方手动改昨收/下轨核对）。</span>
+    <span id="placeholderText">⚠️ 当前行情文件尚未更新至双标的版本，请去 GitHub 仓库手动运行一次 Actions，或先在下方手动核对收盘价/布林轨。</span>
     <button class="btn-sm" onclick="reloadMarketJson()">🔄 重新拉取行情 JSON</button>
-  </div>
-
-  <div id="cbBanner" class="banner banner-danger" style="display:none;">
-    <span>🚨 <b>触发高位熔断（bias250 分位 ≥ 80%）</b>：三套方案今日<b>全线暂停新开买单</b>，已有持仓的<b>向上止盈卖单照常挂出</b>。</span>
   </div>
 
   <div class="kpi-grid" id="kpiGrid"></div>
 
-  <div class="market-bar">
-    <div class="field">
-      <label>交易基准日</label>
-      <input id="inDate" type="text" readonly />
+  <div class="market-panel">
+    <div class="space-between">
+      <div class="row">
+        <strong style="font-size:13px;">双标的行情与风控参数</strong>
+        <label class="muted" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input id="chkBiasWarn" type="checkbox" checked onchange="toggleBiasWarn()" />
+          bias250 ≥ 80% 时在买单卡高亮警戒提示（不强制锁死记账）
+        </label>
+      </div>
+      <div class="row">
+        <label class="muted">BOLL 口径:</label>
+        <select id="inDdof" onchange="switchDdof()" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:7px;font-size:12px;">
+          <option value="1">ddof=1 (通达信/同花顺)</option>
+          <option value="0">ddof=0 (总体标准差)</option>
+        </select>
+        <button class="btn-sm" onclick="reloadMarketJson()">🔄 刷新真实行情</button>
+        <button class="btn-sm" onclick="recordDailySnapshot()">📸 打卡今日快照</button>
+      </div>
     </div>
-    <div class="field">
-      <label>最新收盘价 (昨收)</label>
-      <input id="inClose" type="number" step="0.001" onchange="applyManualMarket()" />
+
+    <div class="market-row">
+      <div style="min-width:135px;align-self:center;">
+        <span class="badge badge-512890">512890 红利低波</span>
+        <div id="meta_512890" class="muted mono" style="margin-top:4px;">--</div>
+      </div>
+      <div class="field"><label>基准日</label><input id="inDate_512890" type="text" readonly /></div>
+      <div class="field"><label>昨收价</label><input id="inClose_512890" type="number" step="0.001" onchange="applyManualMarket('512890')" /></div>
+      <div class="field"><label>ATR(14) 元</label><input id="inAtr_512890" type="number" step="0.0001" onchange="applyManualMarket('512890')" /></div>
+      <div class="field"><label>BOLL 下轨</label><input id="inBollLo_512890" type="number" step="0.001" onchange="applyManualMarket('512890')" /></div>
+      <div class="field"><label>BOLL 上轨</label><input id="inBollHi_512890" type="number" step="0.001" onchange="applyManualMarket('512890')" /></div>
+      <div class="field"><label>bias250 分位%</label><input id="inBias_512890" type="number" step="0.1" onchange="applyManualMarket('512890')" /></div>
     </div>
-    <div class="field">
-      <label>布林下轨 (买入位)</label>
-      <input id="inBollLo" type="number" step="0.001" onchange="applyManualMarket()" />
-    </div>
-    <div class="field">
-      <label>布林上轨 (卖出位)</label>
-      <input id="inBollHi" type="number" step="0.001" onchange="applyManualMarket()" />
-    </div>
-    <div class="field">
-      <label>bias250 历史分位 (%)</label>
-      <input id="inBiasRank" type="number" step="0.1" onchange="applyManualMarket()" />
-    </div>
-    <div class="field" style="min-width:130px;">
-      <label>BOLL 标准差口径</label>
-      <select id="inDdof" onchange="switchDdof()">
-        <option value="1">ddof=1 (通达信/同花顺)</option>
-        <option value="0">ddof=0 (总体标准差)</option>
-      </select>
-    </div>
-    <div class="row" style="margin-left:auto;">
-      <button class="btn-sm" onclick="reloadMarketJson()">🔄 刷新真实行情</button>
-      <button class="btn-sm" onclick="recordDailySnapshot()">📸 记录今日快照</button>
+
+    <div class="market-row">
+      <div style="min-width:135px;align-self:center;">
+        <span class="badge badge-515100">515100 红利低波100</span>
+        <div id="meta_515100" class="muted mono" style="margin-top:4px;">--</div>
+      </div>
+      <div class="field"><label>基准日</label><input id="inDate_515100" type="text" readonly /></div>
+      <div class="field"><label>昨收价</label><input id="inClose_515100" type="number" step="0.001" onchange="applyManualMarket('515100')" /></div>
+      <div class="field"><label>ATR(14) 元</label><input id="inAtr_515100" type="number" step="0.0001" onchange="applyManualMarket('515100')" /></div>
+      <div class="field"><label>BOLL 下轨</label><input id="inBollLo_515100" type="number" step="0.001" onchange="applyManualMarket('515100')" /></div>
+      <div class="field"><label>BOLL 上轨</label><input id="inBollHi_515100" type="number" step="0.001" onchange="applyManualMarket('515100')" /></div>
+      <div class="field"><label>bias250 分位%</label><input id="inBias_515100" type="number" step="0.1" onchange="applyManualMarket('515100')" /></div>
     </div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('orders', this)">1. 今日双边挂单指引</button>
-    <button class="tab-btn" onclick="switchTab('boll', this)">2. 布林带通道与25日核对</button>
+    <button class="tab-btn active" onclick="switchTab('orders', this)">1. 今日双边挂单指引 (4策略)</button>
+    <button class="tab-btn" onclick="switchTab('boll', this)">2. 双标的布林带与25日核对</button>
     <button class="tab-btn" onclick="switchTab('trades', this)">3. 成交流水与撤销</button>
-    <button class="tab-btn" onclick="switchTab('snapshots', this)">4. 每日净值复盘</button>
+    <button class="tab-btn" onclick="switchTab('snapshots', this)">4. 每日在场资金与盈亏复盘</button>
   </div>
 
   <div id="tab-orders" class="tab-panel active">
@@ -326,17 +364,21 @@
     <div class="card">
       <div class="space-between">
         <div>
-          <h2>512890 近 25 个交易日真实布林带通道 (20, 2.0σ)</h2>
-          <div class="muted">核对下方前复权收盘价与券商日 K 是否一致；如有微差可在上方切换 ddof=1/0 或手动修正上下轨。</div>
+          <h2 id="bollTabTitle">近 25 个交易日真实布林带通道 (20, 2.0σ) & ATR(14)</h2>
+          <div class="muted">前复权收盘价与券商日 K 逐日核对；可在上方切换 ddof=1/0 或直接修改上下轨。</div>
         </div>
-        <div id="bollMeta" class="mono muted"></div>
+        <div class="row">
+          <button id="btnBoll512890" class="btn-sm btn-primary" onclick="selectBollView('512890')">512890 红利低波</button>
+          <button id="btnBoll515100" class="btn-sm" onclick="selectBollView('515100')">515100 红利低波100</button>
+        </div>
       </div>
+      <div id="bollMeta" class="mono muted"></div>
       <div id="bollChart" style="width:100%; overflow-x:auto;"></div>
       <div style="overflow-x:auto; max-height:360px;">
         <table>
           <thead>
             <tr>
-              <th>交易日</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘(前复权)</th><th>MA20</th><th>下轨(ddof=1)</th><th>上轨(ddof=1)</th>
+              <th>交易日</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘(前复权)</th><th>MA20</th><th>ATR14</th><th>下轨(ddof=1)</th><th>上轨(ddof=1)</th>
             </tr>
           </thead>
           <tbody id="recentTableBody"></tbody>
@@ -358,7 +400,7 @@
         <table>
           <thead>
             <tr>
-              <th>时间 / 交易日</th><th>方案</th><th>方向</th><th>成交价</th><th>股数</th><th>金额(元)</th><th>本笔已实现盈亏</th>
+              <th>交易日 / 时间</th><th>标的 · 策略</th><th>方向</th><th>成交价</th><th>股数</th><th>金额(元)</th><th>本笔已实现盈亏</th>
             </tr>
           </thead>
           <tbody id="tradeTableBody"></tbody>
@@ -370,7 +412,7 @@
   <div id="tab-snapshots" class="tab-panel">
     <div class="card">
       <div class="space-between">
-        <h2>每日收盘净值与仓位走势</h2>
+        <h2>每日在场投入成本与累计盈亏复盘</h2>
         <div class="row">
           <button class="btn-primary btn-sm" onclick="recordDailySnapshot()">📸 打卡记录今日收盘快照</button>
           <button class="btn-sm" onclick="exportSnapshotsCsv()">⬇️ 导出快照 CSV</button>
@@ -381,7 +423,7 @@
         <table>
           <thead>
             <tr>
-              <th>日期</th><th>收盘价</th><th>总净值(元)</th><th>总盈亏(元)</th><th>总仓位%</th><th>已实现盈亏</th><th>A/B/C 持仓格数</th>
+              <th>日期</th><th>512890 / 515100 收盘</th><th>当前在场成本(元)</th><th>持仓市值(元)</th><th>浮动盈亏</th><th>累计落袋</th><th>综合总盈亏</th><th>持仓笔数(A/B/C/D)</th>
             </tr>
           </thead>
           <tbody id="snapTableBody"></tbody>
@@ -394,11 +436,11 @@
 <div class="modal-mask" id="syncModal">
   <div class="modal">
     <div class="space-between" style="margin-bottom:12px;">
-      <h2>☁️ GitHub 私有 Gist 云端同步（路线 1）</h2>
+      <h2>☁️ GitHub 私有 Gist 云端同步</h2>
       <button class="btn-sm" onclick="closeSyncModal()">✕ 关闭</button>
     </div>
     <p class="muted" style="margin-top:0;">
-      行情由 GitHub Actions 自动更新；你的个人三桶持仓和成交账本通过下方配置实时同步到<b>私有 Gist</b>（Token 仅存在当前浏览器本地，不会上传到第三方服务器）。
+      沿用原有私有 Gist 配置（升级后无需重新创建，旧版 512890 账本会自动无损迁移，并新增 515100 网格桶）。Token 仅存本地浏览器。
     </p>
     <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
       <div class="field">
@@ -430,32 +472,48 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const BUCKET_META = {
+const STRATEGY_ORDER = ['A', 'B', 'C', 'D'];
+
+const STRATEGY_META = {
   A: {
     id: 'A',
-    name: '方案 A · 中频阶梯纯网格',
-    tag: '1.5% × 10格 · 向下兜15%',
-    budget: 20000,
-    maxGrids: 10,
-    unitBudget: 2000,
-    step: 0.015
+    symbol: '512890',
+    symbolName: '红利低波',
+    name: '512890 · ATR 阶梯网格',
+    tag: '按 ATR(14) 或固定% 逐笔滚动 · 无上限',
+    type: 'ATR',
+    defaultUnitRef: 2000,
+    defaultAtrMode: '1.0',
   },
   B: {
     id: 'B',
-    name: '方案 B · 布林带纯网格',
-    tag: 'BOLL(20, 2.0σ) × 10格',
-    budget: 20000,
-    maxGrids: 10,
-    unitBudget: 2000
+    symbol: '512890',
+    symbolName: '红利低波',
+    name: '512890 · BOLL 布林带网格',
+    tag: 'BOLL(20, 2.0σ) + 价差过滤 · 无上限',
+    type: 'BOLL_FILTER',
+    defaultUnitRef: 2000,
+    defaultMinDropPct: 1.0,
   },
   C: {
     id: 'C',
-    name: '方案 C · 高频昨收动态中枢',
-    tag: '昨收 ±0.7% × 10格',
-    budget: 10000,
-    maxGrids: 10,
-    unitBudget: 1000,
-    step: 0.007
+    symbol: '512890',
+    symbolName: '红利低波',
+    name: '512890 · 昨收 ±0.7% 中枢网格',
+    tag: '昨收 -0.7% 买 / +0.7% 卖 · 无上限',
+    type: 'CENTER_07',
+    step: 0.007,
+    defaultUnitRef: 1000,
+  },
+  D: {
+    id: 'D',
+    symbol: '515100',
+    symbolName: '红利低波100',
+    name: '515100 · BOLL 布林带网格',
+    tag: 'BOLL(20, 2.0σ) + 价差过滤 · 行业≤20% · 无上限',
+    type: 'BOLL_FILTER',
+    defaultUnitRef: 3000,
+    defaultMinDropPct: 1.5,
   }
 };
 
@@ -464,29 +522,98 @@ const STORAGE_GIST   = 'etf512890_route1_gist_cfg_v1';
 const GIST_FILENAME  = 'ledger_512890.json';
 
 let rawMarket = null;
-let market = {
-  latestDate: '2026-12-11',
-  close: 1.245,
-  bollLo: 1.232,
-  bollHi: 1.264,
-  biasRank: 62.0,
-  ddof: '1',
-  isPlaceholder: true,
-  recent25: []
+let selectedBollSymbol = '512890';
+let isPlaceholder = true;
+let missing515100 = false;
+
+let markets = {
+  '512890': {
+    code: '512890', name: '红利低波ETF', latestDate: '2026-12-11',
+    close: 1.245, atr14: 0.0170, atr14Pct: 1.37,
+    bollLo: 1.232, bollHi: 1.273, biasRank: 62.0,
+    ma20: 1.252, amp60: 1.33, dataSource: '示例', recent25: []
+  },
+  '515100': {
+    code: '515100', name: '红利低波100ETF', latestDate: '2026-12-11',
+    close: 1.503, atr14: 0.0220, atr14Pct: 1.46,
+    bollLo: 1.485, bollHi: 1.535, biasRank: 55.0,
+    ma20: 1.510, amp60: 1.15, dataSource: '示例', recent25: []
+  }
 };
+
+function defaultBucketState(id) {
+  const m = STRATEGY_META[id];
+  return {
+    lots: [],
+    realizedPnl: 0,
+    cumBuyAmt: 0,
+    cumSellAmt: 0,
+    unitRef: m.defaultUnitRef,
+    minDropPct: m.defaultMinDropPct ?? 0,
+    atrMode: m.defaultAtrMode || '1.0'
+  };
+}
 
 function defaultLedger() {
   return {
-    version: 1,
+    version: 2,
     updatedAt: new Date().toISOString(),
+    settings: { biasWarnEnabled: true },
     buckets: {
-      A: { cash: 20000, lots: [], realizedPnl: 0 },
-      B: { cash: 20000, lots: [], realizedPnl: 0 },
-      C: { cash: 10000, lots: [], realizedPnl: 0 }
+      A: defaultBucketState('A'),
+      B: defaultBucketState('B'),
+      C: defaultBucketState('C'),
+      D: defaultBucketState('D')
     },
     trades: [],
     snapshots: []
   };
+}
+
+function migrateLedger(obj) {
+  const base = defaultLedger();
+  if (!obj || typeof obj !== 'object' || !obj.buckets) return base;
+
+  const out = {
+    version: 2,
+    updatedAt: obj.updatedAt || new Date().toISOString(),
+    settings: {
+      biasWarnEnabled: obj.settings?.biasWarnEnabled !== undefined ? Boolean(obj.settings.biasWarnEnabled) : true
+    },
+    buckets: {},
+    trades: Array.isArray(obj.trades) ? obj.trades : [],
+    snapshots: Array.isArray(obj.snapshots) ? obj.snapshots : []
+  };
+
+  STRATEGY_ORDER.forEach(id => {
+    const def = defaultBucketState(id);
+    const old = obj.buckets[id];
+    if (!old) {
+      out.buckets[id] = def;
+    } else {
+      const lots = Array.isArray(old.lots) ? old.lots : [];
+      let cumBuy = Number(old.cumBuyAmt);
+      let cumSell = Number(old.cumSellAmt);
+      if (!isFinite(cumBuy)) {
+        const fromTrades = out.trades.filter(t => t.bucket === id && t.side === 'BUY').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const fromLots = lots.reduce((s, l) => s + Number(l.price) * Number(l.shares), 0);
+        cumBuy = Math.max(fromTrades, fromLots);
+      }
+      if (!isFinite(cumSell)) {
+        cumSell = out.trades.filter(t => t.bucket === id && t.side === 'SELL').reduce((s, t) => s + Number(t.amount || 0), 0);
+      }
+      out.buckets[id] = {
+        lots,
+        realizedPnl: Number(old.realizedPnl || 0),
+        cumBuyAmt: cumBuy,
+        cumSellAmt: cumSell,
+        unitRef: Number(old.unitRef) > 0 ? Number(old.unitRef) : def.unitRef,
+        minDropPct: old.minDropPct !== undefined ? Number(old.minDropPct) : def.minDropPct,
+        atrMode: old.atrMode || def.atrMode
+      };
+    }
+  });
+  return out;
 }
 
 let ledger = loadLocalLedger();
@@ -494,17 +621,13 @@ let ledger = loadLocalLedger();
 function loadLocalLedger() {
   try {
     const s = localStorage.getItem(STORAGE_LEDGER);
-    if (s) {
-      const parsed = JSON.parse(s);
-      if (parsed && parsed.buckets && parsed.buckets.A && parsed.buckets.B && parsed.buckets.C) {
-        return parsed;
-      }
-    }
+    if (s) return migrateLedger(JSON.parse(s));
   } catch (e) {}
   return defaultLedger();
 }
 
 function saveLocalLedger() {
+  ledger.version = 2;
   ledger.updatedAt = new Date().toISOString();
   localStorage.setItem(STORAGE_LEDGER, JSON.stringify(ledger));
 }
@@ -519,19 +642,22 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
 }
 
 const r3 = x => Math.round(Number(x) * 1000) / 1000;
 const f3 = x => (isFinite(x) ? Number(x).toFixed(3) : '--');
+const f4 = x => (isFinite(x) ? Number(x).toFixed(4) : '--');
 const f2 = x => (isFinite(x) ? Number(x).toFixed(2) : '--');
-const floor100 = (amt, px) => (px > 0 ? Math.floor(amt / (px * 100)) * 100 : 0);
+const floor100 = (amt, px) => (px > 0 ? Math.max(100, Math.floor(amt / (px * 100)) * 100) : 100);
 
 function autoUnlockT1ByDate() {
   let changed = false;
-  ['A', 'B', 'C'].forEach(k => {
-    ledger.buckets[k].lots.forEach(lot => {
-      if (!lot.sellable && lot.date && market.latestDate && lot.date < market.latestDate) {
+  STRATEGY_ORDER.forEach(id => {
+    const sym = STRATEGY_META[id].symbol;
+    const latestDate = markets[sym].latestDate;
+    ledger.buckets[id].lots.forEach(lot => {
+      if (!lot.sellable && lot.date && latestDate && lot.date < latestDate) {
         lot.sellable = true;
         changed = true;
       }
@@ -540,73 +666,137 @@ function autoUnlockT1ByDate() {
   if (changed) saveLocalLedger();
 }
 
+function parseSymbolNode(node, fallback, ddof) {
+  if (!node) return fallback;
+  const bObj = ddof === '1' ? node.boll_ddof1 : node.boll_ddof0;
+  const close = Number(node.close) || fallback.close;
+  const atr14 = node.atr14 != null ? Number(node.atr14) : (fallback.atr14 || r3(close * 0.015));
+  return {
+    code: node.code || fallback.code,
+    name: node.name || fallback.name,
+    latestDate: node.latest_date || fallback.latestDate,
+    close,
+    dailyChg: Number(node.daily_chg_pct || 0),
+    atr14,
+    atr14Pct: node.atr14_pct != null ? Number(node.atr14_pct) : (close > 0 ? Number((atr14 / close * 100).toFixed(2)) : 1.5),
+    bollLo: Number(bObj && bObj.lower) || fallback.bollLo,
+    bollHi: Number(bObj && bObj.upper) || fallback.bollHi,
+    biasRank: node.bias250_rank != null ? Number(node.bias250_rank) : fallback.biasRank,
+    ma20: node.ma20 != null ? Number(node.ma20) : fallback.ma20,
+    amp60: node.amp60_pct != null ? Number(node.amp60_pct) : fallback.amp60,
+    dataSource: node.data_source || 'unknown',
+    recent25: Array.isArray(node.recent_25) ? node.recent_25 : []
+  };
+}
+
 async function reloadMarketJson() {
+  const ddof = document.getElementById('inDdof').value || '1';
   try {
     const resp = await fetch('./data/market_data.json?t=' + Date.now(), { cache: 'no-store' });
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     rawMarket = await resp.json();
-    const ddof = document.getElementById('inDdof').value || '1';
-    const bObj = ddof === '1' ? rawMarket.boll_ddof1 : rawMarket.boll_ddof0;
 
-    market = {
-      latestDate: rawMarket.latest_date || '2026-12-11',
-      close: Number(rawMarket.close) || 1.245,
-      bollLo: Number(bObj && bObj.lower) || 1.232,
-      bollHi: Number(bObj && bObj.upper) || 1.264,
-      biasRank: rawMarket.bias250_rank != null ? Number(rawMarket.bias250_rank) : 50.0,
-      ddof,
-      isPlaceholder: Boolean(rawMarket.is_placeholder),
-      updatedAtBjt: rawMarket.updated_at_bjt || '',
-      dailyChg: Number(rawMarket.daily_chg_pct || 0),
-      ma20: rawMarket.ma20,
-      amp60: rawMarket.amp60_pct,
-      recent25: rawMarket.recent_25 || []
-    };
+    if (rawMarket.symbols && rawMarket.symbols['512890']) {
+      isPlaceholder = Boolean(rawMarket.is_placeholder);
+      missing515100 = !rawMarket.symbols['515100'];
+      markets['512890'] = parseSymbolNode(rawMarket.symbols['512890'], markets['512890'], ddof);
+      if (rawMarket.symbols['515100']) {
+        markets['515100'] = parseSymbolNode(rawMarket.symbols['515100'], markets['515100'], ddof);
+      }
+    } else {
+      isPlaceholder = Boolean(rawMarket.is_placeholder);
+      missing515100 = true;
+      markets['512890'] = parseSymbolNode(rawMarket, markets['512890'], ddof);
+    }
 
     syncInputsFromMarket();
     autoUnlockT1ByDate();
     renderAll();
-    showToast(market.isPlaceholder ? '已载入初始示例行情，请运行 Actions 拉真实数据' : `已刷新真实行情 (${market.latestDate} 收 ${f3(market.close)})`);
+    showToast(
+      missing515100
+        ? '已读取 512890 行情；请运行新版 Actions 拉取 515100 与 ATR14'
+        : `已刷新双标的真实行情 (${markets['512890'].latestDate})`
+    );
   } catch (err) {
     syncInputsFromMarket();
     renderAll();
-    showToast('未读到 data/market_data.json，可先手动输入昨收/上下轨');
+    showToast('未读到 data/market_data.json，可先手动输入双标的昨收/上下轨');
   }
 }
 
 function syncInputsFromMarket() {
-  document.getElementById('inDate').value = market.latestDate;
-  document.getElementById('inClose').value = f3(market.close);
-  document.getElementById('inBollLo').value = f3(market.bollLo);
-  document.getElementById('inBollHi').value = f3(market.bollHi);
-  document.getElementById('inBiasRank').value = Number(market.biasRank).toFixed(1);
+  ['512890', '515100'].forEach(code => {
+    const m = markets[code];
+    document.getElementById('inDate_' + code).value = m.latestDate;
+    document.getElementById('inClose_' + code).value = f3(m.close);
+    document.getElementById('inAtr_' + code).value = f4(m.atr14);
+    document.getElementById('inBollLo_' + code).value = f3(m.bollLo);
+    document.getElementById('inBollHi_' + code).value = f3(m.bollHi);
+    document.getElementById('inBias_' + code).value = Number(m.biasRank).toFixed(1);
+    document.getElementById('meta_' + code).textContent =
+      `源: ${m.dataSource} · ATR=${f2(m.atr14Pct)}%`;
+  });
+  document.getElementById('chkBiasWarn').checked = Boolean(ledger.settings.biasWarnEnabled);
 }
 
 function switchDdof() {
   if (!rawMarket) return;
   const ddof = document.getElementById('inDdof').value;
-  const bObj = ddof === '1' ? rawMarket.boll_ddof1 : rawMarket.boll_ddof0;
-  market.ddof = ddof;
-  if (bObj) {
-    market.bollLo = Number(bObj.lower);
-    market.bollHi = Number(bObj.upper);
+  if (rawMarket.symbols) {
+    if (rawMarket.symbols['512890']) markets['512890'] = parseSymbolNode(rawMarket.symbols['512890'], markets['512890'], ddof);
+    if (rawMarket.symbols['515100']) markets['515100'] = parseSymbolNode(rawMarket.symbols['515100'], markets['515100'], ddof);
+  } else {
+    markets['512890'] = parseSymbolNode(rawMarket, markets['512890'], ddof);
   }
   syncInputsFromMarket();
   renderAll();
 }
 
-function applyManualMarket() {
-  market.close = parseFloat(document.getElementById('inClose').value) || market.close;
-  market.bollLo = parseFloat(document.getElementById('inBollLo').value) || market.bollLo;
-  market.bollHi = parseFloat(document.getElementById('inBollHi').value) || market.bollHi;
-  market.biasRank = parseFloat(document.getElementById('inBiasRank').value);
-  if (isNaN(market.biasRank)) market.biasRank = 50.0;
+function applyManualMarket(code) {
+  const m = markets[code];
+  m.close = parseFloat(document.getElementById('inClose_' + code).value) || m.close;
+  m.atr14 = parseFloat(document.getElementById('inAtr_' + code).value) || m.atr14;
+  m.atr14Pct = m.close > 0 ? Number((m.atr14 / m.close * 100).toFixed(2)) : m.atr14Pct;
+  m.bollLo = parseFloat(document.getElementById('inBollLo_' + code).value) || m.bollLo;
+  m.bollHi = parseFloat(document.getElementById('inBollHi_' + code).value) || m.bollHi;
+  const b = parseFloat(document.getElementById('inBias_' + code).value);
+  if (!isNaN(b)) m.biasRank = b;
+  syncInputsFromMarket();
   renderAll();
 }
 
-function computeGuidance(id) {
-  const meta = BUCKET_META[id];
+function toggleBiasWarn() {
+  ledger.settings.biasWarnEnabled = document.getElementById('chkBiasWarn').checked;
+  saveLocalLedger();
+  renderAll();
+}
+
+function updateStrategyCfg(id, field, val) {
   const st = ledger.buckets[id];
+  if (field === 'unitRef') {
+    const v = parseFloat(val);
+    if (v >= 100) st.unitRef = v;
+  } else if (field === 'minDropPct') {
+    const v = parseFloat(val);
+    if (!isNaN(v) && v >= 0 && v <= 20) st.minDropPct = v;
+  } else if (field === 'atrMode') {
+    st.atrMode = val;
+  }
+  saveLocalLedger();
+  renderAll();
+  autoPushGistIfConfigured();
+}
+
+function computeAtrStep(m, atrMode, basePx) {
+  if (atrMode === 'fixed1.5') return { delta: basePx * 0.015, label: '固定 1.5%' };
+  if (atrMode === '1.2') return { delta: m.atr14 * 1.2, label: `1.2×ATR14 (${f4(m.atr14 * 1.2)})` };
+  return { delta: m.atr14 * 1.0, label: `1.0×ATR14 (${f4(m.atr14)})` };
+}
+
+function computeGuidance(id) {
+  const meta = STRATEGY_META[id];
+  const st = ledger.buckets[id];
+  const m = markets[meta.symbol];
   const lots = st.lots;
   const nLots = lots.length;
   const totalShares = lots.reduce((s, l) => s + l.shares, 0);
@@ -614,91 +804,117 @@ function computeGuidance(id) {
   const sellableShares = sellableLots.reduce((s, l) => s + l.shares, 0);
   const topLot = nLots > 0 ? lots[nLots - 1] : null;
   const topSellableLot = sellableLots.length > 0 ? sellableLots[sellableLots.length - 1] : null;
-  const isCB = market.biasRank >= 80.0;
+  const biasWarn = Boolean(ledger.settings.biasWarnEnabled) && m.biasRank >= 80.0;
 
   let buyPx = 0, sellPx = 0, previewSellPx = 0;
-  if (id === 'A') {
-    const anchor = topLot ? topLot.price : market.close;
-    buyPx = r3(anchor * (1 - meta.step));
-    if (topLot) sellPx = r3(topLot.price * (1 + meta.step));
-    else previewSellPx = r3(buyPx * (1 + meta.step));
-  } else if (id === 'B') {
-    buyPx = r3(market.bollLo);
-    sellPx = r3(market.bollHi);
+  let buyRuleNote = '';
+
+  if (meta.type === 'ATR') {
+    const anchor = topLot ? topLot.price : m.close;
+    const stepInfo = computeAtrStep(m, st.atrMode || '1.0', anchor);
+    buyPx = r3(Math.max(0.001, anchor - stepInfo.delta));
+    buyRuleNote = topLot
+      ? `上笔 ${f3(anchor)} − ${stepInfo.label}`
+      : `空仓按昨收 ${f3(anchor)} − ${stepInfo.label}`;
+    if (topLot) {
+      const refLot = topLot.sellable ? topLot : (topSellableLot || topLot);
+      const sStep = computeAtrStep(m, st.atrMode || '1.0', refLot.price);
+      sellPx = r3(refLot.price + sStep.delta);
+    } else {
+      const pStep = computeAtrStep(m, st.atrMode || '1.0', buyPx);
+      previewSellPx = r3(buyPx + pStep.delta);
+    }
+  } else if (meta.type === 'BOLL_FILTER') {
+    const minDrop = Number(st.minDropPct || 0) / 100.0;
+    const bollLo = r3(m.bollLo);
+    if (topLot && minDrop > 0) {
+      const dropCap = r3(topLot.price * (1 - minDrop));
+      buyPx = Math.min(bollLo, dropCap);
+      if (dropCap < bollLo) {
+        buyRuleNote = `价差过滤生效：取 min(下轨 ${f3(bollLo)}, 上笔 ${f3(topLot.price)}×${((1-minDrop)*100).toFixed(1)}%=${f3(dropCap)})`;
+      } else {
+        buyRuleNote = `布林下轨生效：下轨 ${f3(bollLo)} ≤ 价差位 ${f3(dropCap)} (过滤 ${f2(st.minDropPct)}%)`;
+      }
+    } else {
+      buyPx = bollLo;
+      buyRuleNote = nLots === 0
+        ? `空仓按布林下轨 ${f3(bollLo)} 挂第 1 笔（成交后开启 ≥${f2(st.minDropPct)}% 价差过滤）`
+        : `未设价差过滤，按布林下轨 ${f3(bollLo)}`;
+    }
+    sellPx = r3(m.bollHi);
     previewSellPx = sellPx;
   } else {
-    buyPx = r3(market.close * (1 - meta.step));
-    sellPx = r3(market.close * (1 + meta.step));
+    buyPx = r3(m.close * (1 - meta.step));
+    sellPx = r3(m.close * (1 + meta.step));
     previewSellPx = sellPx;
+    buyRuleNote = `昨收 ${f3(m.close)} × 99.3%`;
   }
 
-  const canBuy = !isCB && nLots < meta.maxGrids && st.cash >= buyPx * 100;
-  const buyBudget = Math.min(meta.unitBudget, st.cash);
-  const buyShares = canBuy ? floor100(buyBudget, buyPx) : 0;
-  let buyStatus = 'ACTIVE';
-  let buyNote = `第 ${nLots + 1} 格 · 预计占用 ¥${f2(buyShares * buyPx)}`;
-  if (isCB) {
-    buyStatus = 'CB_STOP';
-    buyNote = '分位 ≥ 80% 熔断停买（防高位接盘）';
-  } else if (nLots >= meta.maxGrids) {
-    buyStatus = 'FULL';
-    buyNote = '已买满 10 格，停止补仓，专注等反弹止盈';
-  } else if (buyShares < 100) {
-    buyStatus = 'NO_CASH';
-    buyNote = `剩余现金 ¥${f2(st.cash)} 不足 1 手`;
-  }
+  const buyShares = floor100(st.unitRef || meta.defaultUnitRef, buyPx);
+  const buyEstAmt = buyShares * buyPx;
 
-  let sellStatus = 'EMPTY', sellShares = 0, sellCostRef = 0, sellEstPnl = 0, sellEstPct = 0, sellNote = '';
+  let sellStatus = 'EMPTY', sellShares = 0, sellEstPnl = 0, sellEstPct = 0, sellNote = '';
   if (nLots === 0) {
     sellStatus = 'EMPTY';
-    sellNote = `空仓无货可卖；若第 1 格 ${f3(buyPx)} 成交，预计止盈位 ${f3(previewSellPx)}`;
+    sellNote = `空仓无货可卖；若第 1 笔 ${f3(buyPx)} 成交，预计止盈位 ${f3(previewSellPx)}`;
   } else if (topSellableLot) {
     const refLot = topLot.sellable ? topLot : topSellableLot;
-    if (id === 'A') sellPx = r3(refLot.price * (1 + meta.step));
+    if (meta.type === 'ATR') {
+      const sStep = computeAtrStep(m, st.atrMode || '1.0', refLot.price);
+      sellPx = r3(refLot.price + sStep.delta);
+    }
     sellStatus = 'ACTIVE';
     sellShares = refLot.shares;
-    sellCostRef = refLot.price;
     sellEstPnl = (sellPx - refLot.price) * sellShares;
     sellEstPct = refLot.price > 0 ? (sellPx / refLot.price - 1) * 100 : 0;
+    const topTargetNext = meta.type === 'ATR'
+      ? r3(topLot.price + computeAtrStep(m, st.atrMode || '1.0', topLot.price).delta)
+      : sellPx;
     sellNote = topLot.sellable
-      ? `卖出第 ${nLots} 格 (成本 ${f3(refLot.price)}) · 预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)`
-      : `顶格 T+1 锁定；今日可先卖老格 ${sellShares} 股 (成本 ${f3(refLot.price)})，顶格明日挂 ${f3(id === 'A' ? r3(topLot.price * 1.015) : sellPx)}`;
+      ? `卖出第 ${nLots} 笔 (成本 ${f3(refLot.price)}) · 预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)`
+      : `最新一笔 T+1 锁定；今日可先卖老笔 ${sellShares} 股 (成本 ${f3(refLot.price)})，新笔明日挂 ${f3(topTargetNext)}`;
   } else {
     sellStatus = 'T1_LOCKED';
     sellShares = topLot.shares;
-    sellCostRef = topLot.price;
     sellEstPnl = (sellPx - topLot.price) * sellShares;
     sellEstPct = topLot.price > 0 ? (sellPx / topLot.price - 1) * 100 : 0;
-    sellNote = `今日新买受 T+1 锁定；今晚盘后/明早直接挂卖 ${sellShares} 股，预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)`;
+    sellNote = `今日新买受 T+1 锁定；盘后/明早挂卖 ${sellShares} 股，预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)`;
   }
 
-  const mktVal = totalShares * market.close;
-  const costBasis = lots.reduce((s, l) => s + l.price * l.shares, 0);
-  const avgCost = totalShares > 0 ? costBasis / totalShares : 0;
-  const unrealized = mktVal - costBasis;
-  const nav = st.cash + mktVal;
-  const totalPnl = nav - meta.budget;
+  const investedCost = lots.reduce((s, l) => s + l.price * l.shares, 0);
+  const mktVal = totalShares * m.close;
+  const avgCost = totalShares > 0 ? investedCost / totalShares : 0;
+  const unrealized = mktVal - investedCost;
+  const unrealPct = investedCost > 0 ? (unrealized / investedCost) * 100 : 0;
+  const totalPnl = st.realizedPnl + unrealized;
 
   return {
-    meta, st, nLots, totalShares, sellableShares, avgCost, mktVal, nav, unrealized, totalPnl,
-    buyPx, buyShares, buyStatus, buyNote,
+    meta, st, m, nLots, totalShares, sellableShares, avgCost,
+    investedCost, mktVal, unrealized, unrealPct, totalPnl,
+    biasWarn, buyPx, buyShares, buyEstAmt, buyRuleNote,
     sellPx: nLots === 0 ? previewSellPx : sellPx,
-    sellShares, sellStatus, sellNote, sellCostRef, sellEstPnl
+    sellShares, sellStatus, sellNote
   };
 }
 
 function renderAll() {
-  const isCB = market.biasRank >= 80.0;
-  document.getElementById('placeholderBanner').style.display = market.isPlaceholder ? 'flex' : 'none';
-  document.getElementById('cbBanner').style.display = isCB ? 'flex' : 'none';
+  const pBanner = document.getElementById('placeholderBanner');
+  if (isPlaceholder || missing515100) {
+    pBanner.style.display = 'flex';
+    document.getElementById('placeholderText').innerHTML = missing515100
+      ? '⚠️ 检测到 <code>data/market_data.json</code> 还是旧版单标的数据，缺少 <b>515100</b> 与 <b>ATR(14)</b>；请更新脚本后去 GitHub <b>Actions</b> 手动跑一次即可自动填满。'
+      : '⚠️ 当前读取的是初始示例行情，请去 GitHub <b>Actions</b> 手动运行一次拉取双标的真实数据。';
+  } else {
+    pBanner.style.display = 'none';
+  }
 
   const badgeM = document.getElementById('badgeMarket');
-  if (market.isPlaceholder) {
+  if (isPlaceholder) {
     badgeM.className = 'badge badge-warn';
-    badgeM.textContent = `示例行情 (${market.latestDate})`;
+    badgeM.textContent = `示例行情 (${markets['512890'].latestDate})`;
   } else {
     badgeM.className = 'badge badge-ok';
-    badgeM.textContent = `真实行情 ${market.latestDate} · 收 ${f3(market.close)}`;
+    badgeM.textContent = `实盘行情 ${markets['512890'].latestDate} · 512890:${f3(markets['512890'].close)} / 515100:${f3(markets['515100'].close)}`;
   }
 
   const cfg = getGistCfg();
@@ -708,10 +924,10 @@ function renderAll() {
     if (!badgeS.dataset.custom) badgeS.textContent = `☁️ Gist 已绑定 (${cfg.gistId.slice(0, 6)}...)`;
   } else {
     badgeS.className = 'badge';
-    badgeS.textContent = '☁️ 本地存储（点击配置 Gist 同步）';
+    badgeS.textContent = '☁️ 本地存储（点击配置 Gist）';
   }
 
-  const guides = ['A', 'B', 'C'].map(computeGuidance);
+  const guides = STRATEGY_ORDER.map(computeGuidance);
   renderKpis(guides);
   renderBuckets(guides);
   renderBollTab();
@@ -720,37 +936,39 @@ function renderAll() {
 }
 
 function renderKpis(guides) {
-  const totalBudget = 50000;
-  const totalNav = guides.reduce((s, g) => s + g.nav, 0);
+  const totalInvested = guides.reduce((s, g) => s + g.investedCost, 0);
   const totalMkt = guides.reduce((s, g) => s + g.mktVal, 0);
-  const totalCash = guides.reduce((s, g) => s + g.st.cash, 0);
-  const totalRealized = guides.reduce((s, g) => s + g.st.realizedPnl, 0);
   const totalUnreal = guides.reduce((s, g) => s + g.unrealized, 0);
-  const totalPnl = totalNav - totalBudget;
-  const pnlCls = totalPnl >= 0 ? 'up' : 'down';
-  const posPct = (totalMkt / totalNav) * 100;
-  const totalGrids = guides.reduce((s, g) => s + g.nLots, 0);
+  const totalRealized = guides.reduce((s, g) => s + g.st.realizedPnl, 0);
+  const totalPnl = totalUnreal + totalRealized;
+  const totalCumBuy = guides.reduce((s, g) => s + Number(g.st.cumBuyAmt || 0), 0);
+  const totalCumSell = guides.reduce((s, g) => s + Number(g.st.cumSellAmt || 0), 0);
+  const totalLots = guides.reduce((s, g) => s + g.nLots, 0);
+
+  const inv512890 = guides.filter(g => g.meta.symbol === '512890').reduce((s, g) => s + g.investedCost, 0);
+  const inv515100 = guides.filter(g => g.meta.symbol === '515100').reduce((s, g) => s + g.investedCost, 0);
+  const unrealPct = totalInvested > 0 ? (totalUnreal / totalInvested * 100) : 0;
 
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-label">五万元三桶总净值</div>
-      <div class="kpi-val mono">¥${f2(totalNav)}</div>
-      <div class="kpi-sub">本金 ¥50,000 · 总盈亏 <span class="${pnlCls} mono">${totalPnl >= 0 ? '+' : ''}¥${f2(totalPnl)} (${totalPnl >= 0 ? '+' : ''}${f2(totalPnl / totalBudget * 100)}%)</span></div>
+      <div class="kpi-label">当前在场已买入金额 (无上限)</div>
+      <div class="kpi-val mono">¥${f2(totalInvested)}</div>
+      <div class="kpi-sub">共持有 <b>${totalLots}</b> 笔 · 512890 ¥${f2(inv512890)} / 515100 ¥${f2(inv515100)}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">持仓市值 / 仓位占比</div>
-      <div class="kpi-val mono">¥${f2(totalMkt)} <span style="font-size:14px;color:var(--accent);">(${f2(posPct)}%)</span></div>
-      <div class="kpi-sub">共持有 ${totalGrids} / 30 格 · 剩余现金 ¥${f2(totalCash)}</div>
+      <div class="kpi-label">当前持仓市值 / 浮动盈亏</div>
+      <div class="kpi-val mono">¥${f2(totalMkt)}</div>
+      <div class="kpi-sub">浮盈 <span class="${totalUnreal >= 0 ? 'up' : 'down'} mono">${totalUnreal >= 0 ? '+' : ''}¥${f2(totalUnreal)} (${totalUnreal >= 0 ? '+' : ''}${f2(unrealPct)}%)</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">累计落袋 / 浮动盈亏</div>
-      <div class="kpi-val mono"><span class="${totalRealized >= 0 ? 'up' : 'down'}">${totalRealized >= 0 ? '+' : ''}¥${f2(totalRealized)}</span></div>
-      <div class="kpi-sub">持仓浮盈 <span class="${totalUnreal >= 0 ? 'up' : 'down'} mono">${totalUnreal >= 0 ? '+' : ''}¥${f2(totalUnreal)}</span></div>
+      <div class="kpi-label">综合总盈亏 (落袋 + 浮盈)</div>
+      <div class="kpi-val mono ${totalPnl >= 0 ? 'up' : 'down'}">${totalPnl >= 0 ? '+' : ''}¥${f2(totalPnl)}</div>
+      <div class="kpi-sub">已实现落袋 <span class="${totalRealized >= 0 ? 'up' : 'down'} mono">${totalRealized >= 0 ? '+' : ''}¥${f2(totalRealized)}</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">风控水位 (bias250 分位)</div>
-      <div class="kpi-val mono ${market.biasRank >= 80 ? 'up' : ''}">${Number(market.biasRank).toFixed(1)}%</div>
-      <div class="kpi-sub">${market.biasRank >= 80 ? '🚨 ≥80% 熔断停买中（允许卖）' : '✅ <80% 正常双边运行'}</div>
+      <div class="kpi-label">历史累计买入 / 卖出总额</div>
+      <div class="kpi-val mono" style="font-size:18px;">¥${f2(totalCumBuy)}</div>
+      <div class="kpi-sub">历史累计卖出回笼 ¥${f2(totalCumSell)} · 共 ${ledger.trades.length} 笔流水</div>
     </div>
   `;
 }
@@ -758,52 +976,86 @@ function renderKpis(guides) {
 function renderBuckets(guides) {
   document.getElementById('bucketGrid').innerHTML = guides.map(g => {
     const id = g.meta.id;
-    const pctPos = (g.nLots / g.meta.maxGrids) * 100;
+    const is100 = g.meta.symbol === '515100';
     const pnlCls = g.totalPnl >= 0 ? 'up' : 'down';
-    const buyLegCls = g.buyStatus === 'ACTIVE' ? 'leg leg-buy' : 'leg leg-idle';
+    const buyLegCls = g.biasWarn ? 'leg leg-warn' : 'leg leg-buy';
     const sellLegCls = (g.sellStatus === 'ACTIVE' || g.sellStatus === 'T1_LOCKED') ? 'leg leg-sell' : 'leg leg-idle';
-    const buyTitleBadge = g.buyStatus === 'ACTIVE'
-      ? '<span class="down">可挂买</span>'
-      : (g.buyStatus === 'CB_STOP' ? '<span class="up">熔断停买</span>' : '<span class="muted">暂停</span>');
+
+    const buyTitleBadge = g.biasWarn
+      ? '<span class="warn">⚠️ bias≥80%警戒</span>'
+      : '<span class="down">可挂买</span>';
     const sellTitleBadge = g.sellStatus === 'ACTIVE'
       ? '<span class="up">今日可挂卖</span>'
       : (g.sellStatus === 'T1_LOCKED' ? '<span class="warn">明日 T+1 卖</span>' : '<span class="muted">空仓预览</span>');
 
+    let extraCfgHtml = '';
+    if (g.meta.type === 'ATR') {
+      const mode = g.st.atrMode || '1.0';
+      extraCfgHtml = `
+        <label>步长模式:
+          <select onchange="updateStrategyCfg('${id}','atrMode',this.value)">
+            <option value="1.0" ${mode==='1.0'?'selected':''}>1.0×ATR14 (${f4(g.m.atr14)} / ${f2(g.m.atr14Pct)}%)</option>
+            <option value="1.2" ${mode==='1.2'?'selected':''}>1.2×ATR14 (${f4(g.m.atr14*1.2)})</option>
+            <option value="fixed1.5" ${mode==='fixed1.5'?'selected':''}>固定 1.5%</option>
+          </select>
+        </label>`;
+    } else if (g.meta.type === 'BOLL_FILTER') {
+      extraCfgHtml = `
+        <label>价差过滤 ≥
+          <input type="number" step="0.1" min="0" max="20" style="width:58px;" value="${Number(g.st.minDropPct).toFixed(1)}" onchange="updateStrategyCfg('${id}','minDropPct',this.value)" /> %
+        </label>`;
+    } else {
+      extraCfgHtml = `<span class="muted">固定步长: 昨收 ±0.7%</span>`;
+    }
+
     const stackRows = g.st.lots.length === 0
-      ? `<tr><td colspan="5" style="text-align:center;" class="muted">当前 0 格空仓，等待第 1 格向下买入触发</td></tr>`
+      ? `<tr><td colspan="5" style="text-align:center;" class="muted">当前 0 笔持仓，等待触发买入</td></tr>`
       : g.st.lots.map((l, idx) => {
-          const targetS = id === 'A' ? r3(l.price * 1.015) : (id === 'B' ? market.bollHi : r3(market.close * 1.007));
-          const chg = (market.close / l.price - 1) * 100;
+          let targetS = g.m.bollHi;
+          if (g.meta.type === 'ATR') targetS = r3(l.price + computeAtrStep(g.m, g.st.atrMode || '1.0', l.price).delta);
+          else if (g.meta.type === 'CENTER_07') targetS = r3(g.m.close * 1.007);
+          const chg = (g.m.close / l.price - 1) * 100;
           return `<tr>
             <td class="mono">#${idx + 1} (${l.date.slice(5)})</td>
             <td class="mono">${f3(l.price)}</td>
-            <td class="mono">${l.shares}</td>
+            <td class="mono">${l.shares} <span class="muted">(¥${(l.price*l.shares).toFixed(0)})</span></td>
             <td class="mono ${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '+' : ''}${f2(chg)}%</td>
             <td class="mono">${l.sellable ? '<span class="up">可卖 → ' + f3(targetS) + '</span>' : '<span class="warn">T+1锁 → ' + f3(targetS) + '</span>'}</td>
           </tr>`;
         }).reverse().join('');
 
     return `
-      <div class="card">
+      <div class="card ${is100 ? 'card-515100' : ''}">
         <div class="space-between">
           <div>
-            <h3>${g.meta.name}</h3>
-            <div class="muted">${g.meta.tag} · 配额 ¥${g.meta.budget.toLocaleString()}</div>
+            <div class="row" style="gap:6px;">
+              <span class="badge ${is100 ? 'badge-515100' : 'badge-512890'}" style="font-size:11px;padding:2px 7px;">${g.meta.symbol}</span>
+              <h3>${g.meta.name}</h3>
+            </div>
+            <div class="muted" style="margin-top:3px;">${g.meta.tag}</div>
           </div>
           <div style="text-align:right;">
-            <div class="mono" style="font-weight:700;">${g.nLots} / ${g.meta.maxGrids} 格</div>
-            <div class="muted mono ${pnlCls}">${g.totalPnl >= 0 ? '+' : ''}¥${f2(g.totalPnl)}</div>
+            <div class="mono" style="font-weight:700;">持有 ${g.nLots} 笔 · ¥${f2(g.investedCost)}</div>
+            <div class="muted mono ${pnlCls}">综合 ${g.totalPnl >= 0 ? '+' : ''}¥${f2(g.totalPnl)}</div>
           </div>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${pctPos}%"></div></div>
-        <div class="muted" style="margin-top:-6px;">
-          持仓 <b class="mono" style="color:var(--text)">${g.totalShares}</b> 股 (均价 ${g.avgCost > 0 ? f3(g.avgCost) : '--'}) · 可用现金 <b class="mono" style="color:var(--text)">¥${f2(g.st.cash)}</b> · 已落袋 <span class="${g.st.realizedPnl >= 0 ? 'up' : 'down'} mono">${g.st.realizedPnl >= 0 ? '+' : ''}¥${f2(g.st.realizedPnl)}</span>
+
+        <div class="cfg-strip">
+          <label>单笔参考 ¥
+            <input type="number" step="500" min="100" style="width:74px;" value="${g.st.unitRef}" onchange="updateStrategyCfg('${id}','unitRef',this.value)" />
+          </label>
+          ${extraCfgHtml}
         </div>
+
+        <div class="muted">
+          持仓 <b class="mono" style="color:var(--text)">${g.totalShares}</b> 股 (均价 ${g.avgCost > 0 ? f3(g.avgCost) : '--'}) · 市值 <b class="mono" style="color:var(--text)">¥${f2(g.mktVal)}</b> · 浮盈 <span class="${g.unrealized >= 0 ? 'up' : 'down'} mono">${g.unrealized >= 0 ? '+' : ''}¥${f2(g.unrealized)}</span> · 落袋 <span class="${g.st.realizedPnl >= 0 ? 'up' : 'down'} mono">${g.st.realizedPnl >= 0 ? '+' : ''}¥${f2(g.st.realizedPnl)}</span> · 累计买 ¥${f2(g.st.cumBuyAmt)}
+        </div>
+
         <div class="next-box">
           <div class="${buyLegCls}">
             <div class="leg-title"><span>⬇️ 下一步·向下买入</span>${buyTitleBadge}</div>
-            <div class="leg-price mono">${g.buyStatus === 'ACTIVE' ? f3(g.buyPx) : '不挂买'}</div>
-            <div class="leg-detail">${g.buyStatus === 'ACTIVE' ? `挂买 <b class="mono">${g.buyShares}</b> 股 · ` : ''}${g.buyNote}</div>
+            <div class="leg-price mono">${f3(g.buyPx)}</div>
+            <div class="leg-detail">参考买 <b class="mono">${g.buyShares}</b> 股 (约 ¥${f2(g.buyEstAmt)})<br/>${g.buyRuleNote}</div>
           </div>
           <div class="${sellLegCls}">
             <div class="leg-title"><span>⬆️ 下一步·向上卖出</span>${sellTitleBadge}</div>
@@ -811,27 +1063,29 @@ function renderBuckets(guides) {
             <div class="leg-detail">${g.sellShares > 0 ? `挂卖 <b class="mono">${g.sellShares}</b> 股 · ` : ''}${g.sellNote}</div>
           </div>
         </div>
+
         <div class="exec-row">
           <div class="exec-box">
-            <div class="muted">记录成交买入（可微调实际价/股）</div>
+            <div class="muted">记录买入（可自由填任意价与整百股）</div>
             <div class="mini-inputs">
               <input id="buyPx_${id}" type="number" step="0.001" value="${f3(g.buyPx)}" />
-              <input id="buySh_${id}" type="number" step="100" value="${g.buyShares || floor100(g.meta.unitBudget, g.buyPx)}" />
+              <input id="buySh_${id}" type="number" step="100" value="${g.buyShares}" />
             </div>
-            <button class="btn-buy btn-sm" onclick="execBuy('${id}')" ${g.nLots >= g.meta.maxGrids ? 'disabled' : ''}>✅ 记录买入 (+1格)</button>
+            <button class="btn-buy btn-sm" onclick="execBuy('${id}')">✅ 记录买入 (+1笔)</button>
           </div>
           <div class="exec-box">
-            <div class="muted">记录成交卖出（LIFO 出栈）</div>
+            <div class="muted">记录卖出（LIFO 出栈）</div>
             <div class="mini-inputs">
               <input id="sellPx_${id}" type="number" step="0.001" value="${f3(g.sellPx)}" />
-              <input id="sellSh_${id}" type="number" step="100" value="${g.sellShares || 0}" />
+              <input id="sellSh_${id}" type="number" step="100" value="${g.sellShares || 0}" readonly />
             </div>
-            <button class="btn-sell btn-sm" onclick="execSell('${id}')" ${g.sellableShares <= 0 ? 'disabled' : ''}>💰 记录卖出 (-1格)</button>
+            <button class="btn-sell btn-sm" onclick="execSell('${id}')" ${g.sellableShares <= 0 ? 'disabled' : ''}>💰 记录卖出 (-1笔)</button>
           </div>
         </div>
+
         <div style="overflow-x:auto; max-height:175px;">
           <table>
-            <thead><tr><th>格号</th><th>成本</th><th>股数</th><th>浮盈</th><th>状态 / 目标卖价</th></tr></thead>
+            <thead><tr><th>笔号</th><th>成本</th><th>股数(成本额)</th><th>浮盈</th><th>状态 / 目标卖价</th></tr></thead>
             <tbody>${stackRows}</tbody>
           </table>
         </div>
@@ -842,31 +1096,50 @@ function renderBuckets(guides) {
 
 function execBuy(id) {
   const st = ledger.buckets[id];
-  const meta = BUCKET_META[id];
-  if (st.lots.length >= meta.maxGrids) return showToast('已达 10 格上限');
+  const meta = STRATEGY_META[id];
+  const m = markets[meta.symbol];
+
   const px = r3(parseFloat(document.getElementById('buyPx_' + id).value));
   const sh = Math.floor(parseInt(document.getElementById('buySh_' + id).value, 10) / 100) * 100;
   if (!(px > 0) || sh < 100) return showToast('请输入有效买入价和整百股数');
-  const cost = px * sh;
-  if (cost > st.cash + 0.01) return showToast(`现金不足（需 ¥${f2(cost)}，剩 ¥${f2(st.cash)}）`);
 
-  const lot = { id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), date: market.latestDate, price: px, shares: sh, sellable: false };
+  const cost = px * sh;
+  const lot = {
+    id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    date: m.latestDate,
+    price: px,
+    shares: sh,
+    sellable: false
+  };
   st.lots.push(lot);
-  st.cash = Math.max(0, st.cash - cost);
+  st.cumBuyAmt = Number(st.cumBuyAmt || 0) + cost;
+
   ledger.trades.unshift({
-    id: lot.id, ts: new Date().toLocaleString('zh-CN', { hour12: false }),
-    date: market.latestDate, bucket: id, side: 'BUY', price: px, shares: sh, amount: cost, pnl: 0, lotRef: lot
+    id: lot.id,
+    ts: new Date().toLocaleString('zh-CN', { hour12: false }),
+    date: m.latestDate,
+    symbol: meta.symbol,
+    bucket: id,
+    side: 'BUY',
+    price: px,
+    shares: sh,
+    amount: cost,
+    pnl: 0,
+    lotRef: lot
   });
 
   saveLocalLedger();
   renderAll();
-  const nextSell = id === 'A' ? r3(px * 1.015) : (id === 'B' ? market.bollHi : r3(market.close * 1.007));
-  showToast(`已记录 ${id} 买入 ${sh} 股 @ ${f3(px)}；下一步明日 T+1 止盈位 ${f3(nextSell)}`);
+  const nextG = computeGuidance(id);
+  showToast(`已记录 [${meta.name}] 买入 ${sh} 股 @ ${f3(px)} (¥${f2(cost)})；下次买价更新为 ${f3(nextG.buyPx)}`);
   autoPushGistIfConfigured();
 }
 
 function execSell(id) {
   const st = ledger.buckets[id];
+  const meta = STRATEGY_META[id];
+  const m = markets[meta.symbol];
+
   const idx = st.lots.map(l => l.sellable).lastIndexOf(true);
   if (idx === -1) return showToast('当前无可卖份额（新买筹码需解锁 T+1）');
 
@@ -879,19 +1152,27 @@ function execSell(id) {
   const pnl = (px - targetLot.price) * sh;
 
   st.lots.splice(idx, 1);
-  st.cash += amount;
+  st.cumSellAmt = Number(st.cumSellAmt || 0) + amount;
   st.realizedPnl += pnl;
 
   ledger.trades.unshift({
     id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     ts: new Date().toLocaleString('zh-CN', { hour12: false }),
-    date: market.latestDate, bucket: id, side: 'SELL', price: px, shares: sh, amount, pnl,
-    poppedLot: targetLot, poppedIdx: idx
+    date: m.latestDate,
+    symbol: meta.symbol,
+    bucket: id,
+    side: 'SELL',
+    price: px,
+    shares: sh,
+    amount,
+    pnl,
+    poppedLot: targetLot,
+    poppedIdx: idx
   });
 
   saveLocalLedger();
   renderAll();
-  showToast(`已记录 ${id} 卖出 ${sh} 股 @ ${f3(px)}，落袋 ${pnl >= 0 ? '+' : ''}¥${f2(pnl)}`);
+  showToast(`已记录 [${meta.name}] 卖出 ${sh} 股 @ ${f3(px)}，落袋 ${pnl >= 0 ? '+' : ''}¥${f2(pnl)}`);
   autoPushGistIfConfigured();
 }
 
@@ -899,58 +1180,72 @@ function undoLastTrade() {
   if (ledger.trades.length === 0) return showToast('暂无可撤销记录');
   const t = ledger.trades.shift();
   const st = ledger.buckets[t.bucket];
-  if (t.side === 'BUY') {
-    const idx = st.lots.findIndex(l => l.id === t.id);
-    if (idx !== -1) st.lots.splice(idx, 1);
-    st.cash += t.amount;
-  } else if (t.side === 'SELL') {
-    if (t.poppedLot) st.lots.splice(Math.min(t.poppedIdx ?? st.lots.length, st.lots.length), 0, t.poppedLot);
-    st.cash -= t.amount;
-    st.realizedPnl -= t.pnl;
+  if (st) {
+    if (t.side === 'BUY') {
+      const idx = st.lots.findIndex(l => l.id === t.id);
+      if (idx !== -1) st.lots.splice(idx, 1);
+      st.cumBuyAmt = Math.max(0, Number(st.cumBuyAmt || 0) - Number(t.amount || 0));
+    } else if (t.side === 'SELL') {
+      if (t.poppedLot) st.lots.splice(Math.min(t.poppedIdx ?? st.lots.length, st.lots.length), 0, t.poppedLot);
+      st.cumSellAmt = Math.max(0, Number(st.cumSellAmt || 0) - Number(t.amount || 0));
+      st.realizedPnl -= Number(t.pnl || 0);
+    }
   }
   saveLocalLedger();
   renderAll();
-  showToast(`已撤销上一笔 ${t.bucket} ${t.side === 'BUY' ? '买入' : '卖出'}`);
+  showToast(`已撤销上一笔 [${STRATEGY_META[t.bucket]?.name || t.bucket}] ${t.side === 'BUY' ? '买入' : '卖出'}`);
   autoPushGistIfConfigured();
 }
 
 function unlockNextDay() {
   let cnt = 0;
-  ['A', 'B', 'C'].forEach(k => ledger.buckets[k].lots.forEach(l => { if (!l.sellable) { l.sellable = true; cnt++; } }));
+  STRATEGY_ORDER.forEach(k => ledger.buckets[k].lots.forEach(l => { if (!l.sellable) { l.sellable = true; cnt++; } }));
   saveLocalLedger();
   renderAll();
-  showToast(cnt > 0 ? `已解锁 ${cnt} 格 T+1 持仓，现可挂今日卖单` : '当前没有处于 T+1 锁定的持仓');
+  showToast(cnt > 0 ? `已解锁 ${cnt} 笔 T+1 持仓，现可挂今日卖单` : '当前没有处于 T+1 锁定的持仓');
   if (cnt > 0) autoPushGistIfConfigured();
 }
 
 function copyDailyOrders() {
-  const guides = ['A', 'B', 'C'].map(computeGuidance);
+  const guides = STRATEGY_ORDER.map(computeGuidance);
+  const m890 = markets['512890'], m100 = markets['515100'];
   const lines = [
-    `【512890 红利低波 · 五万元三桶纯网格挂单清单】`,
-    `基准日: ${market.latestDate} | 昨收: ${f3(market.close)} | BOLL: [${f3(market.bollLo)}, ${f3(market.bollHi)}] | bias250分位: ${Number(market.biasRank).toFixed(1)}% ${market.biasRank >= 80 ? '(⚠️高位熔断停买)' : '(正常)'}`,
+    `【双标的纯网格挂单清单 · 无总资金上限】`,
+    `512890 (${m890.latestDate}): 昨收 ${f3(m890.close)} | ATR14 ${f4(m890.atr14)}(${f2(m890.atr14Pct)}%) | BOLL [${f3(m890.bollLo)}, ${f3(m890.bollHi)}] | bias分位 ${Number(m890.biasRank).toFixed(1)}%`,
+    `515100 (${m100.latestDate}): 昨收 ${f3(m100.close)} | ATR14 ${f4(m100.atr14)}(${f2(m100.atr14Pct)}%) | BOLL [${f3(m100.bollLo)}, ${f3(m100.bollHi)}] | bias分位 ${Number(m100.biasRank).toFixed(1)}%`,
     `--------------------------------------------------`
   ];
   guides.forEach(g => {
-    const buyStr = g.buyStatus === 'ACTIVE' ? `买 ${g.buyShares}股 @ ${f3(g.buyPx)} (第${g.nLots + 1}格)` : `不挂买 (${g.buyNote})`;
+    const warnStr = g.biasWarn ? ' [⚠️bias≥80%高位警戒]' : '';
+    const buyStr = `买 ${g.buyShares}股 @ ${f3(g.buyPx)} (${g.buyRuleNote})${warnStr}`;
     const sellStr = g.sellStatus === 'ACTIVE'
       ? `今日卖 ${g.sellShares}股 @ ${f3(g.sellPx)}`
       : (g.sellStatus === 'T1_LOCKED' ? `明日T+1卖 ${g.sellShares}股 @ ${f3(g.sellPx)}` : `空仓无卖单 (成交后目标 ${f3(g.sellPx)})`);
-    lines.push(`${g.meta.name} [${g.nLots}/10格]:`);
+    lines.push(`${g.meta.name} [持有 ${g.nLots} 笔 / 在场 ¥${f2(g.investedCost)}]:`);
     lines.push(`  ⬇️ ${buyStr}`);
     lines.push(`  ⬆️ ${sellStr}`);
   });
   const text = lines.join('\n');
-  navigator.clipboard?.writeText(text).then(() => showToast('已复制三桶双边挂单清单到剪贴板'), () => alert(text));
+  navigator.clipboard?.writeText(text).then(() => showToast('已复制 4 套策略双边挂单清单'), () => alert(text));
+}
+
+function selectBollView(code) {
+  selectedBollSymbol = code;
+  document.getElementById('btnBoll512890').className = code === '512890' ? 'btn-sm btn-primary' : 'btn-sm';
+  document.getElementById('btnBoll515100').className = code === '515100' ? 'btn-sm btn-primary' : 'btn-sm';
+  renderBollTab();
 }
 
 function renderBollTab() {
-  const rows = market.recent25 || [];
+  const m = markets[selectedBollSymbol];
+  const rows = m.recent25 || [];
+  document.getElementById('bollTabTitle').textContent = `${m.code} ${m.name} · 近 25 个交易日真实布林带通道 (20, 2.0σ) & ATR(14)`;
   document.getElementById('bollMeta').textContent =
-    `最新收盘 ${f3(market.close)} | MA20 ${f3(market.ma20)} | 下轨 ${f3(market.bollLo)} | 上轨 ${f3(market.bollHi)} | 60日均振幅 ${market.amp60 ?? '--'}%`;
+    `数据源: ${m.dataSource} | 最新收盘 ${f3(m.close)} | MA20 ${f3(m.ma20)} | ATR14 ${f4(m.atr14)} (${f2(m.atr14Pct)}%) | 下轨 ${f3(m.bollLo)} | 上轨 ${f3(m.bollHi)} | 60日均振幅 ${m.amp60 ?? '--'}%`;
 
   const tbody = document.getElementById('recentTableBody');
   if (rows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;" class="muted">暂无逐日历史明细，运行一次 GitHub Actions 后自动填充近 25 日真实数据</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;" class="muted">暂无逐日明细，运行新版 GitHub Actions 后自动填充近 25 日真实数据</td></tr>';
     document.getElementById('bollChart').innerHTML = '';
     return;
   }
@@ -963,6 +1258,7 @@ function renderBollTab() {
       <td class="mono">${f3(r.low)}</td>
       <td class="mono" style="font-weight:700;">${f3(r.close)}</td>
       <td class="mono">${r.ma20 != null ? Number(r.ma20).toFixed(4) : '--'}</td>
+      <td class="mono">${r.atr14 != null ? Number(r.atr14).toFixed(4) : '--'}</td>
       <td class="mono down">${r.lower_d1 != null ? f3(r.lower_d1) : '--'}</td>
       <td class="mono up">${r.upper_d1 != null ? f3(r.upper_d1) : '--'}</td>
     </tr>
@@ -971,7 +1267,7 @@ function renderBollTab() {
   const valid = rows.filter(r => r.upper_d1 != null && r.lower_d1 != null);
   if (valid.length < 3) return;
   const W = 760, H = 200, P = 28;
-  const useD1 = market.ddof === '1';
+  const useD1 = document.getElementById('inDdof').value === '1';
   const ups = valid.map(r => useD1 ? r.upper_d1 : r.upper_d0);
   const los = valid.map(r => useD1 ? r.lower_d1 : r.lower_d0);
   const cls = valid.map(r => r.close);
@@ -989,9 +1285,9 @@ function renderBollTab() {
       <polyline fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3" points="${poly(ups)}" />
       <polyline fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4 3" points="${poly(los)}" />
       <polyline fill="none" stroke="#f8fafc" stroke-width="2.2" points="${poly(cls)}" />
-      <text x="${P}" y="16" fill="#94a3b8" font-size="11">红虚线=BOLL上轨(卖) · 白实线=前复权收盘 · 绿虚线=BOLL下轨(买)</text>
-      <text x="${W - P - 75}" y="${sy(ups[ups.length-1]) - 4}" fill="#ef4444" font-size="11">上轨 ${f3(ups[ups.length-1])}</text>
-      <text x="${W - P - 75}" y="${sy(los[los.length-1]) + 12}" fill="#22c55e" font-size="11">下轨 ${f3(los[los.length-1])}</text>
+      <text x="${P}" y="16" fill="#94a3b8" font-size="11">${m.code} 红虚线=BOLL上轨(卖) · 白实线=前复权收盘 · 绿虚线=BOLL下轨(买)</text>
+      <text x="${W - P - 80}" y="${sy(ups[ups.length-1]) - 4}" fill="#ef4444" font-size="11">上轨 ${f3(ups[ups.length-1])}</text>
+      <text x="${W - P - 80}" y="${sy(los[los.length-1]) + 12}" fill="#22c55e" font-size="11">下轨 ${f3(los[los.length-1])}</text>
     </svg>
   `;
 }
@@ -1002,32 +1298,41 @@ function renderTradesTab() {
     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;" class="muted">暂无成交记录</td></tr>';
     return;
   }
-  tbody.innerHTML = ledger.trades.map(t => `
-    <tr>
-      <td class="mono">${t.date} <span class="muted">${(t.ts || '').slice(-8)}</span></td>
-      <td>方案 ${t.bucket}</td>
-      <td>${t.side === 'BUY' ? '<span class="down">买入</span>' : '<span class="up">卖出</span>'}</td>
-      <td class="mono">${f3(t.price)}</td>
-      <td class="mono">${t.shares}</td>
-      <td class="mono">¥${f2(t.amount)}</td>
-      <td class="mono ${t.pnl > 0 ? 'up' : (t.pnl < 0 ? 'down' : 'muted')}">${t.side === 'SELL' ? (t.pnl >= 0 ? '+' : '') + '¥' + f2(t.pnl) : '--'}</td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = ledger.trades.map(t => {
+    const label = STRATEGY_META[t.bucket]?.name || ('方案 ' + t.bucket);
+    return `
+      <tr>
+        <td class="mono">${t.date} <span class="muted">${(t.ts || '').slice(-8)}</span></td>
+        <td>${label}</td>
+        <td>${t.side === 'BUY' ? '<span class="down">买入</span>' : '<span class="up">卖出</span>'}</td>
+        <td class="mono">${f3(t.price)}</td>
+        <td class="mono">${t.shares}</td>
+        <td class="mono">¥${f2(t.amount)}</td>
+        <td class="mono ${t.pnl > 0 ? 'up' : (t.pnl < 0 ? 'down' : 'muted')}">${t.side === 'SELL' ? (t.pnl >= 0 ? '+' : '') + '¥' + f2(t.pnl) : '--'}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 function recordDailySnapshot() {
-  const guides = ['A', 'B', 'C'].map(computeGuidance);
-  const totalNav = guides.reduce((s, g) => s + g.nav, 0);
-  const totalMkt = guides.reduce((s, g) => s + g.mktVal, 0);
+  const guides = STRATEGY_ORDER.map(computeGuidance);
+  const invested = guides.reduce((s, g) => s + g.investedCost, 0);
+  const mktVal = guides.reduce((s, g) => s + g.mktVal, 0);
+  const unreal = guides.reduce((s, g) => s + g.unrealized, 0);
   const realized = guides.reduce((s, g) => s + g.st.realizedPnl, 0);
+  const totalPnl = unreal + realized;
+  const date = markets['512890'].latestDate;
+
   const snap = {
-    date: market.latestDate,
-    close: market.close,
-    nav: Number(totalNav.toFixed(2)),
-    pnl: Number((totalNav - 50000).toFixed(2)),
-    posPct: Number(((totalMkt / totalNav) * 100).toFixed(1)),
+    date,
+    close890: markets['512890'].close,
+    close100: markets['515100'].close,
+    invested: Number(invested.toFixed(2)),
+    mktVal: Number(mktVal.toFixed(2)),
+    unreal: Number(unreal.toFixed(2)),
     realized: Number(realized.toFixed(2)),
-    grids: `${guides[0].nLots}/${guides[1].nLots}/${guides[2].nLots}`
+    totalPnl: Number(totalPnl.toFixed(2)),
+    lots: guides.map(g => g.nLots).join('/')
   };
   const idx = ledger.snapshots.findIndex(s => s.date === snap.date);
   if (idx >= 0) ledger.snapshots[idx] = snap;
@@ -1035,7 +1340,7 @@ function recordDailySnapshot() {
   ledger.snapshots.sort((a, b) => a.date.localeCompare(b.date));
   saveLocalLedger();
   renderAll();
-  showToast(`已记录 ${snap.date} 收盘快照（净值 ¥${f2(snap.nav)}）`);
+  showToast(`已记录 ${snap.date} 收盘快照（在场 ¥${f2(snap.invested)} / 综合盈亏 ${snap.totalPnl >= 0 ? '+' : ''}¥${f2(snap.totalPnl)}）`);
   autoPushGistIfConfigured();
 }
 
@@ -1043,36 +1348,45 @@ function renderSnapshotsTab() {
   const snaps = ledger.snapshots || [];
   const tbody = document.getElementById('snapTableBody');
   if (snaps.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;" class="muted">点击上方「打卡记录今日收盘快照」开始积累每日曲线</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;" class="muted">点击上方「打卡记录今日收盘快照」开始积累每日曲线</td></tr>';
     document.getElementById('navChart').innerHTML = '';
     return;
   }
-  tbody.innerHTML = [...snaps].reverse().map(s => `
-    <tr>
-      <td class="mono">${s.date}</td>
-      <td class="mono">${f3(s.close)}</td>
-      <td class="mono">¥${f2(s.nav)}</td>
-      <td class="mono ${s.pnl >= 0 ? 'up' : 'down'}">${s.pnl >= 0 ? '+' : ''}¥${f2(s.pnl)}</td>
-      <td class="mono">${s.posPct}%</td>
-      <td class="mono ${s.realized >= 0 ? 'up' : 'down'}">${s.realized >= 0 ? '+' : ''}¥${f2(s.realized)}</td>
-      <td class="mono">${s.grids}</td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = [...snaps].reverse().map(s => {
+    const closeStr = s.close100 != null ? `${f3(s.close890)} / ${f3(s.close100)}` : f3(s.close);
+    const inv = s.invested != null ? s.invested : 0;
+    const mv = s.mktVal != null ? s.mktVal : (s.nav || 0);
+    const unr = s.unreal != null ? s.unreal : 0;
+    const rl = s.realized != null ? s.realized : 0;
+    const tp = s.totalPnl != null ? s.totalPnl : (s.pnl || 0);
+    return `
+      <tr>
+        <td class="mono">${s.date}</td>
+        <td class="mono">${closeStr}</td>
+        <td class="mono">¥${f2(inv)}</td>
+        <td class="mono">¥${f2(mv)}</td>
+        <td class="mono ${unr >= 0 ? 'up' : 'down'}">${unr >= 0 ? '+' : ''}¥${f2(unr)}</td>
+        <td class="mono ${rl >= 0 ? 'up' : 'down'}">${rl >= 0 ? '+' : ''}¥${f2(rl)}</td>
+        <td class="mono ${tp >= 0 ? 'up' : 'down'}">${tp >= 0 ? '+' : ''}¥${f2(tp)}</td>
+        <td class="mono">${s.lots || s.grids || '--'}</td>
+      </tr>
+    `;
+  }).join('');
 
   if (snaps.length >= 2) {
     const W = 760, H = 180, P = 28;
-    const navs = snaps.map(s => s.nav);
-    const minY = Math.min(...navs, 49500);
-    const maxY = Math.max(...navs, 50500);
+    const pnls = snaps.map(s => s.totalPnl != null ? s.totalPnl : (s.pnl || 0));
+    const minY = Math.min(...pnls, -100);
+    const maxY = Math.max(...pnls, 100);
     const sx = i => P + (i / (snaps.length - 1)) * (W - 2 * P);
     const sy = v => H - P - ((v - minY) / (maxY - minY || 1)) * (H - 2 * P);
-    const pts = navs.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-    const baseY = sy(50000);
+    const pts = pnls.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+    const zeroY = sy(0);
     document.getElementById('navChart').innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-height:190px; background:#0d1526; border-radius:8px; border:1px solid var(--border);">
-        <line x1="${P}" y1="${baseY}" x2="${W-P}" y2="${baseY}" stroke="#475569" stroke-dasharray="4 4" />
+        <line x1="${P}" y1="${zeroY}" x2="${W-P}" y2="${zeroY}" stroke="#475569" stroke-dasharray="4 4" />
         <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${pts}" />
-        <text x="${P}" y="16" fill="#94a3b8" font-size="11">总净值曲线 (虚线=¥50,000 本金线)</text>
+        <text x="${P}" y="16" fill="#94a3b8" font-size="11">累计综合盈亏曲线 (虚线 = ¥0 盈亏线)</text>
       </svg>
     `;
   }
@@ -1106,7 +1420,7 @@ async function createPrivateGist() {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        description: '512890 红利低波五万元三桶纯网格账本（私有）',
+        description: '512890 & 515100 双标的纯网格账本（私有）',
         public: false,
         files: { [GIST_FILENAME]: { content: JSON.stringify(ledger, null, 2) } }
       })
@@ -1176,8 +1490,7 @@ async function pullFromGist(silent = false) {
     const file = data.files && data.files[GIST_FILENAME];
     if (!file || !file.content) throw new Error('Gist 中未找到 ' + GIST_FILENAME);
     const remote = JSON.parse(file.content);
-    if (!remote.buckets || !remote.buckets.A) throw new Error('账本格式无效');
-    ledger = remote;
+    ledger = migrateLedger(remote);
     saveLocalLedger();
     autoUnlockT1ByDate();
     renderAll();
@@ -1207,7 +1520,7 @@ function downloadBlob(content, filename, type) {
 }
 
 function exportLedgerJson() {
-  downloadBlob(JSON.stringify(ledger, null, 2), `ledger_512890_${market.latestDate}.json`, 'application/json');
+  downloadBlob(JSON.stringify(ledger, null, 2), `ledger_dual_${markets['512890'].latestDate}.json`, 'application/json');
 }
 
 function importLedgerJson(e) {
@@ -1216,9 +1529,7 @@ function importLedgerJson(e) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const obj = JSON.parse(reader.result);
-      if (!obj.buckets || !obj.buckets.A) throw new Error('无效结构');
-      ledger = obj;
+      ledger = migrateLedger(JSON.parse(reader.result));
       saveLocalLedger();
       renderAll();
       showToast('已导入本地 JSON 账本');
@@ -1229,23 +1540,23 @@ function importLedgerJson(e) {
 }
 
 function exportTradesCsv() {
-  const header = '日期,时间,方案,方向,成交价,股数,金额,已实现盈亏\n';
-  const rows = ledger.trades.map(t => `${t.date},${t.ts},方案${t.bucket},${t.side},${t.price},${t.shares},${t.amount.toFixed(2)},${t.pnl.toFixed(2)}`).join('\n');
-  downloadBlob('\ufeff' + header + rows, `trades_512890_${market.latestDate}.csv`, 'text/csv;charset=utf-8');
+  const header = '日期,时间,标的,策略,方向,成交价,股数,金额,已实现盈亏\n';
+  const rows = ledger.trades.map(t => `${t.date},${t.ts},${t.symbol || STRATEGY_META[t.bucket]?.symbol || ''},${STRATEGY_META[t.bucket]?.name || t.bucket},${t.side},${t.price},${t.shares},${Number(t.amount).toFixed(2)},${Number(t.pnl).toFixed(2)}`).join('\n');
+  downloadBlob('\ufeff' + header + rows, `trades_dual_${markets['512890'].latestDate}.csv`, 'text/csv;charset=utf-8');
 }
 
 function exportSnapshotsCsv() {
-  const header = '日期,收盘价,总净值,总盈亏,总仓位%,已实现盈亏,A/B/C格数\n';
-  const rows = ledger.snapshots.map(s => `${s.date},${s.close},${s.nav},${s.pnl},${s.posPct},${s.realized},${s.grids}`).join('\n');
-  downloadBlob('\ufeff' + header + rows, `snapshots_512890_${market.latestDate}.csv`, 'text/csv;charset=utf-8');
+  const header = '日期,512890收盘,515100收盘,在场已买成本,持仓市值,浮动盈亏,累计落袋,综合总盈亏,笔数(A/B/C/D)\n';
+  const rows = ledger.snapshots.map(s => `${s.date},${s.close890 ?? s.close ?? ''},${s.close100 ?? ''},${s.invested ?? ''},${s.mktVal ?? s.nav ?? ''},${s.unreal ?? ''},${s.realized ?? ''},${s.totalPnl ?? s.pnl ?? ''},${s.lots || s.grids || ''}`).join('\n');
+  downloadBlob('\ufeff' + header + rows, `snapshots_dual_${markets['512890'].latestDate}.csv`, 'text/csv;charset=utf-8');
 }
 
 function resetAllLedger() {
-  if (!confirm('确认将三桶账本重置为初始 5 万元空仓状态？（建议先导出备份）')) return;
+  if (!confirm('确认将 4 套策略账本全部清零？（建议先导出备份）')) return;
   ledger = defaultLedger();
   saveLocalLedger();
   renderAll();
-  showToast('已重置为初始 5 万元空仓状态');
+  showToast('已重置清零账本');
   autoPushGistIfConfigured();
 }
 
