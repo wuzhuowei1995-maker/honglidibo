@@ -285,7 +285,7 @@
         <span id="badgeSync" class="badge">☁️ 本地存储</span>
       </div>
       <div class="muted" style="margin-top:4px;">
-        无总资金上限（仅记录已买入金额） · 512890 (ATR + BOLL价差过滤 + ±0.7%) + 515100 (BOLL价差过滤) · 红涨绿跌 · 私有 Gist 云同步
+        无总资金上限（仅记录已买入金额） · 512890 (ATR + BOLL价差过滤 + ±0.7%成本保底) + 515100 (BOLL价差过滤) · 红涨绿跌 · 私有 Gist 云同步
       </div>
     </div>
     <div class="row">
@@ -309,7 +309,7 @@
         <strong style="font-size:13px;">双标的行情与风控参数</strong>
         <label class="muted" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
           <input id="chkBiasWarn" type="checkbox" checked onchange="toggleBiasWarn()" />
-          bias250 ≥ 80% 时在买单卡高亮警戒提示（不强制锁死记账）
+          bias250 ≥ 80% 时在买单卡高亮警戒/停买提示（不强制锁死记账）
         </label>
       </div>
       <div class="row">
@@ -393,15 +393,19 @@
       <div class="space-between">
         <h2>历史成交流水（最新在前）</h2>
         <div class="row">
-          <button class="btn-warn btn-sm" onclick="undoLastTrade()">↩️ 撤销最后一笔成交</button>
+          <button id="btnUndoSelected" class="btn-warn btn-sm" onclick="undoSelectedTrades()" disabled>↩️ 撤销所选 (0)</button>
           <button class="btn-sm" onclick="exportTradesCsv()">⬇️ 导出成交 CSV</button>
         </div>
+      </div>
+      <div class="muted" style="margin-top:-6px;">
+        支持直接点击任意一行的「↩️ 撤销」，或勾选多笔后点击「↩️ 撤销所选」（自动按时间倒序还原持仓与已实现盈亏）。
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>交易日 / 时间</th><th>标的 · 策略</th><th>方向</th><th>成交价</th><th>股数</th><th>金额(元)</th><th>本笔已实现盈亏</th>
+              <th style="width:32px;text-align:center;"><input id="chkAllTrades" type="checkbox" onchange="toggleAllTrades(this.checked)" title="全选/取消全选" /></th>
+              <th style="text-align:left;">交易日 / 时间</th><th>标的 · 策略</th><th>方向</th><th>成交价</th><th>股数</th><th>金额(元)</th><th>本笔已实现盈亏</th><th>操作</th>
             </tr>
           </thead>
           <tbody id="tradeTableBody"></tbody>
@@ -500,8 +504,8 @@ const STRATEGY_META = {
     id: 'C',
     symbol: '512890',
     symbolName: '红利低波',
-    name: '512890 · 昨收 ±0.7% 中枢网格',
-    tag: '昨收 -0.7% 买 / +0.7% 卖 · 无上限',
+    name: '512890 · 昨收 ±0.7% 成本保底网格',
+    tag: '昨收 -0.7% 买 / max(昨收,成本)×1.007 卖 · bias≥80%停买 · 无上限',
     type: 'CENTER_07',
     step: 0.007,
     defaultUnitRef: 1000,
@@ -526,6 +530,7 @@ let rawMarket = null;
 let selectedBollSymbol = '512890';
 let isPlaceholder = true;
 let missing515100 = false;
+let selectedTradeIds = new Set();
 
 let markets = {
   '512890': {
@@ -582,7 +587,10 @@ function migrateLedger(obj) {
       biasWarnEnabled: obj.settings?.biasWarnEnabled !== undefined ? Boolean(obj.settings.biasWarnEnabled) : true
     },
     buckets: {},
-    trades: Array.isArray(obj.trades) ? obj.trades : [],
+    trades: Array.isArray(obj.trades) ? obj.trades.map((t, i) => ({
+      ...t,
+      id: t.id || `legacy_${i}_${t.date || ''}_${t.side || ''}`
+    })) : [],
     snapshots: Array.isArray(obj.snapshots) ? obj.snapshots : []
   };
 
@@ -794,6 +802,17 @@ function computeAtrStep(m, atrMode, basePx) {
   return { delta: m.atr14 * 1.0, label: `1.0×ATR14 (${f4(m.atr14)})` };
 }
 
+function computeCenter07SellPx(prevClose, entryPrice, step) {
+  const centerS = r3(prevClose * (1 + step));
+  const floorS = r3(entryPrice * (1 + step));
+  return {
+    price: Math.max(centerS, floorS),
+    floorActive: floorS > centerS,
+    centerS,
+    floorS
+  };
+}
+
 function computeGuidance(id) {
   const meta = STRATEGY_META[id];
   const st = ledger.buckets[id];
@@ -846,9 +865,12 @@ function computeGuidance(id) {
     previewSellPx = sellPx;
   } else {
     buyPx = r3(m.close * (1 - meta.step));
-    sellPx = r3(m.close * (1 + meta.step));
-    previewSellPx = sellPx;
-    buyRuleNote = `昨收 ${f3(m.close)} × 99.3%`;
+    const initSell = computeCenter07SellPx(m.close, buyPx, meta.step);
+    sellPx = initSell.price;
+    previewSellPx = initSell.price;
+    buyRuleNote = biasWarn
+      ? `昨收 ${f3(m.close)} × 99.3%（⚠️ bias250=${Number(m.biasRank).toFixed(1)}% ≥ 80% 触发停买熔断）`
+      : `昨收 ${f3(m.close)} × 99.3%（bias250 < 80% 允许挂买）`;
   }
 
   const buyShares = floor100(st.unitRef || meta.defaultUnitRef, buyPx);
@@ -857,12 +879,19 @@ function computeGuidance(id) {
   let sellStatus = 'EMPTY', sellShares = 0, sellEstPnl = 0, sellEstPct = 0, sellNote = '';
   if (nLots === 0) {
     sellStatus = 'EMPTY';
-    sellNote = `空仓无货可卖；若第 1 笔 ${f3(buyPx)} 成交，预计止盈位 ${f3(previewSellPx)}`;
+    sellNote = meta.type === 'CENTER_07'
+      ? `空仓无货可卖；若第 1 笔 ${f3(buyPx)} 成交，卖价取 max(昨收, 成本) × 1.007（当前参考 ${f3(previewSellPx)}）`
+      : `空仓无货可卖；若第 1 笔 ${f3(buyPx)} 成交，预计止盈位 ${f3(previewSellPx)}`;
   } else if (topSellableLot) {
     const refLot = topLot.sellable ? topLot : topSellableLot;
+    let floorTag = '';
     if (meta.type === 'ATR') {
       const sStep = computeAtrStep(m, st.atrMode || '1.0', refLot.price);
       sellPx = r3(refLot.price + sStep.delta);
+    } else if (meta.type === 'CENTER_07') {
+      const cs = computeCenter07SellPx(m.close, refLot.price, meta.step);
+      sellPx = cs.price;
+      floorTag = cs.floorActive ? ` · 成本保底+0.7%生效(高于昨收×1.007=${f3(cs.centerS)})` : ` · 昨收×1.007生效(保底位${f3(cs.floorS)})`;
     }
     sellStatus = 'ACTIVE';
     sellShares = refLot.shares;
@@ -870,16 +899,24 @@ function computeGuidance(id) {
     sellEstPct = refLot.price > 0 ? (sellPx / refLot.price - 1) * 100 : 0;
     const topTargetNext = meta.type === 'ATR'
       ? r3(topLot.price + computeAtrStep(m, st.atrMode || '1.0', topLot.price).delta)
-      : sellPx;
+      : (meta.type === 'CENTER_07'
+        ? computeCenter07SellPx(m.close, topLot.price, meta.step).price
+        : sellPx);
     sellNote = topLot.sellable
-      ? `卖出第 ${nLots} 笔 (成本 ${f3(refLot.price)}) · 预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)`
-      : `最新一笔 T+1 锁定；今日可先卖老笔 ${sellShares} 股 (成本 ${f3(refLot.price)})，新笔明日挂 ${f3(topTargetNext)}`;
+      ? `卖出第 ${nLots} 笔 (成本 ${f3(refLot.price)}) · 预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)${floorTag}`
+      : `最新一笔 T+1 锁定；今日可先卖老笔 ${sellShares} 股 (成本 ${f3(refLot.price)})，新笔明日挂 ${f3(topTargetNext)}${floorTag}`;
   } else {
+    let floorTag = '';
+    if (meta.type === 'CENTER_07') {
+      const cs = computeCenter07SellPx(m.close, topLot.price, meta.step);
+      sellPx = cs.price;
+      floorTag = cs.floorActive ? ` · 成本保底+0.7%生效` : ` · 保底位${f3(cs.floorS)}`;
+    }
     sellStatus = 'T1_LOCKED';
     sellShares = topLot.shares;
     sellEstPnl = (sellPx - topLot.price) * sellShares;
     sellEstPct = topLot.price > 0 ? (sellPx / topLot.price - 1) * 100 : 0;
-    sellNote = `今日新买受 T+1 锁定；盘后/明早挂卖 ${sellShares} 股，预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)`;
+    sellNote = `今日新买受 T+1 锁定；盘后/明早挂卖 ${sellShares} 股，预计 ${sellEstPnl >= 0 ? '+' : ''}¥${f2(sellEstPnl)} (${sellEstPct >= 0 ? '+' : ''}${f2(sellEstPct)}%)${floorTag}`;
   }
 
   const investedCost = lots.reduce((s, l) => s + l.price * l.shares, 0);
@@ -983,7 +1020,7 @@ function renderBuckets(guides) {
     const sellLegCls = (g.sellStatus === 'ACTIVE' || g.sellStatus === 'T1_LOCKED') ? 'leg leg-sell' : 'leg leg-idle';
 
     const buyTitleBadge = g.biasWarn
-      ? '<span class="warn">⚠️ bias≥80%警戒</span>'
+      ? (g.meta.type === 'CENTER_07' ? '<span class="warn">⛔ bias≥80% 停买熔断</span>' : '<span class="warn">⚠️ bias≥80%警戒</span>')
       : '<span class="down">可挂买</span>';
     const sellTitleBadge = g.sellStatus === 'ACTIVE'
       ? '<span class="up">今日可挂卖</span>'
@@ -1006,7 +1043,7 @@ function renderBuckets(guides) {
           <input type="number" step="0.1" min="0" max="20" style="width:58px;" value="${Number(g.st.minDropPct).toFixed(1)}" onchange="updateStrategyCfg('${id}','minDropPct',this.value)" /> %
         </label>`;
     } else {
-      extraCfgHtml = `<span class="muted">固定步长: 昨收 ±0.7%</span>`;
+      extraCfgHtml = `<span class="muted">买: 昨收−0.7% · 卖: max(昨收,成本)×1.007 · ≥80%停买</span>`;
     }
 
     const stackRows = g.st.lots.length === 0
@@ -1014,7 +1051,7 @@ function renderBuckets(guides) {
       : g.st.lots.map((l, idx) => {
           let targetS = g.m.bollHi;
           if (g.meta.type === 'ATR') targetS = r3(l.price + computeAtrStep(g.m, g.st.atrMode || '1.0', l.price).delta);
-          else if (g.meta.type === 'CENTER_07') targetS = r3(g.m.close * 1.007);
+          else if (g.meta.type === 'CENTER_07') targetS = computeCenter07SellPx(g.m.close, l.price, g.meta.step).price;
           const chg = (g.m.close / l.price - 1) * 100;
           return `<tr>
             <td class="mono">#${idx + 1} (${l.date.slice(5)})</td>
@@ -1177,25 +1214,113 @@ function execSell(id) {
   autoPushGistIfConfigured();
 }
 
-function undoLastTrade() {
-  if (ledger.trades.length === 0) return showToast('暂无可撤销记录');
-  const t = ledger.trades.shift();
-  const st = ledger.buckets[t.bucket];
-  if (st) {
+function updateUndoSelectionUi() {
+  const validIds = new Set(ledger.trades.map(t => String(t.id)));
+  selectedTradeIds = new Set([...selectedTradeIds].filter(id => validIds.has(id)));
+  const cnt = selectedTradeIds.size;
+  const btn = document.getElementById('btnUndoSelected');
+  if (btn) {
+    btn.textContent = `↩️ 撤销所选 (${cnt})`;
+    btn.disabled = cnt === 0;
+  }
+  const chkAll = document.getElementById('chkAllTrades');
+  if (chkAll) {
+    chkAll.checked = ledger.trades.length > 0 && cnt === ledger.trades.length;
+    chkAll.indeterminate = cnt > 0 && cnt < ledger.trades.length;
+  }
+}
+
+function toggleTradeSelect(tid, checked) {
+  const key = String(tid);
+  if (checked) selectedTradeIds.add(key);
+  else selectedTradeIds.delete(key);
+  updateUndoSelectionUi();
+}
+
+function toggleAllTrades(checked) {
+  selectedTradeIds.clear();
+  if (checked) ledger.trades.forEach(t => selectedTradeIds.add(String(t.id)));
+  document.querySelectorAll('.trade-chk').forEach(el => { el.checked = checked; });
+  updateUndoSelectionUi();
+}
+
+function revertTradesByIds(idList) {
+  const idSet = new Set(idList.map(String));
+  const targets = ledger.trades
+    .map((t, idx) => ({ t, idx }))
+    .filter(x => idSet.has(String(x.t.id)))
+    .sort((a, b) => a.idx - b.idx); // 最新在前 -> 索引升序即时间倒序，先撤卖出再撤买入
+
+  if (targets.length === 0) return showToast('请先选择需要撤销的成交记录');
+
+  // 完整性预检：若某笔买入已被后续“未选中”的卖出平仓，阻止单独撤销以防账目错位
+  for (const { t } of targets) {
     if (t.side === 'BUY') {
-      const idx = st.lots.findIndex(l => l.id === t.id);
-      if (idx !== -1) st.lots.splice(idx, 1);
-      st.cumBuyAmt = Math.max(0, Number(st.cumBuyAmt || 0) - Number(t.amount || 0));
-    } else if (t.side === 'SELL') {
-      if (t.poppedLot) st.lots.splice(Math.min(t.poppedIdx ?? st.lots.length, st.lots.length), 0, t.poppedLot);
-      st.cumSellAmt = Math.max(0, Number(st.cumSellAmt || 0) - Number(t.amount || 0));
-      st.realizedPnl -= Number(t.pnl || 0);
+      const st = ledger.buckets[t.bucket];
+      const stillInLots = st && st.lots.some(l => String(l.id) === String(t.id));
+      if (!stillInLots) {
+        const pairedSell = ledger.trades.find(
+          s => s.side === 'SELL' && s.bucket === t.bucket && s.poppedLot && String(s.poppedLot.id) === String(t.id)
+        );
+        if (pairedSell && !idSet.has(String(pairedSell.id))) {
+          const label = STRATEGY_META[t.bucket]?.name || t.bucket;
+          alert(
+            `无法单独撤销该笔买入：\n[${label}] ${t.date} 买入 ${t.shares}股 @ ${f3(t.price)}\n\n` +
+            `原因：该笔筹码已在 ${pairedSell.date} ${(pairedSell.ts || '').slice(-8)} 被卖出平仓（@${f3(pairedSell.price)}）。\n` +
+            `请先撤销对应的卖出记录，或同时勾选这一对买入和卖出后点击「撤销所选」。`
+          );
+          return;
+        }
+      }
     }
   }
+
+  const confirmMsg = targets.length === 1
+    ? (() => {
+        const t = targets[0].t;
+        const label = STRATEGY_META[t.bucket]?.name || ('方案 ' + t.bucket);
+        const sideText = t.side === 'BUY' ? '买入' : '卖出';
+        return `确认撤销这条成交记录？\n${t.date} · ${label}\n${sideText} ${t.shares} 股 @ ${f3(t.price)}（¥${f2(t.amount)}）`;
+      })()
+    : `确认撤销选中的 ${targets.length} 笔成交记录？（将按时间倒序还原对应持仓与已实现盈亏）`;
+
+  if (!confirm(confirmMsg)) return;
+
+  let revertedCount = 0;
+  for (const { t } of targets) {
+    const curIdx = ledger.trades.findIndex(x => String(x.id) === String(t.id));
+    if (curIdx === -1) continue;
+    const removed = ledger.trades.splice(curIdx, 1)[0];
+    const st = ledger.buckets[removed.bucket];
+    if (st) {
+      if (removed.side === 'BUY') {
+        const lotIdx = st.lots.findIndex(l => String(l.id) === String(removed.id));
+        if (lotIdx !== -1) st.lots.splice(lotIdx, 1);
+        st.cumBuyAmt = Math.max(0, Number(st.cumBuyAmt || 0) - Number(removed.amount || 0));
+      } else if (removed.side === 'SELL') {
+        if (removed.poppedLot && !st.lots.some(l => String(l.id) === String(removed.poppedLot.id))) {
+          st.lots.splice(Math.min(removed.poppedIdx ?? st.lots.length, st.lots.length), 0, removed.poppedLot);
+        }
+        st.cumSellAmt = Math.max(0, Number(st.cumSellAmt || 0) - Number(removed.amount || 0));
+        st.realizedPnl -= Number(removed.pnl || 0);
+      }
+    }
+    selectedTradeIds.delete(String(removed.id));
+    revertedCount++;
+  }
+
   saveLocalLedger();
   renderAll();
-  showToast(`已撤销上一笔 [${STRATEGY_META[t.bucket]?.name || t.bucket}] ${t.side === 'BUY' ? '买入' : '卖出'}`);
+  showToast(`已成功撤销 ${revertedCount} 笔成交记录并还原账本`);
   autoPushGistIfConfigured();
+}
+
+function undoSingleTrade(tid) {
+  revertTradesByIds([tid]);
+}
+
+function undoSelectedTrades() {
+  revertTradesByIds([...selectedTradeIds]);
 }
 
 function unlockNextDay() {
@@ -1217,7 +1342,9 @@ function copyDailyOrders() {
     `--------------------------------------------------`
   ];
   guides.forEach(g => {
-    const warnStr = g.biasWarn ? ' [⚠️bias≥80%高位警戒]' : '';
+    const warnStr = g.biasWarn
+      ? (g.meta.type === 'CENTER_07' ? ' [⛔bias≥80%停买熔断]' : ' [⚠️bias≥80%高位警戒]')
+      : '';
     const buyStr = `买 ${g.buyShares}股 @ ${f3(g.buyPx)} (${g.buyRuleNote})${warnStr}`;
     const sellStr = g.sellStatus === 'ACTIVE'
       ? `今日卖 ${g.sellShares}股 @ ${f3(g.sellPx)}`
@@ -1296,23 +1423,29 @@ function renderBollTab() {
 function renderTradesTab() {
   const tbody = document.getElementById('tradeTableBody');
   if (ledger.trades.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;" class="muted">暂无成交记录</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;" class="muted">暂无成交记录</td></tr>';
+    updateUndoSelectionUi();
     return;
   }
   tbody.innerHTML = ledger.trades.map(t => {
     const label = STRATEGY_META[t.bucket]?.name || ('方案 ' + t.bucket);
+    const tid = String(t.id).replace(/'/g, "\\'");
+    const checked = selectedTradeIds.has(String(t.id)) ? 'checked' : '';
     return `
       <tr>
-        <td class="mono">${t.date} <span class="muted">${(t.ts || '').slice(-8)}</span></td>
+        <td style="text-align:center;"><input type="checkbox" class="trade-chk" value="${tid}" ${checked} onchange="toggleTradeSelect('${tid}', this.checked)" /></td>
+        <td class="mono" style="text-align:left;">${t.date} <span class="muted">${(t.ts || '').slice(-8)}</span></td>
         <td>${label}</td>
         <td>${t.side === 'BUY' ? '<span class="down">买入</span>' : '<span class="up">卖出</span>'}</td>
         <td class="mono">${f3(t.price)}</td>
         <td class="mono">${t.shares}</td>
         <td class="mono">¥${f2(t.amount)}</td>
         <td class="mono ${t.pnl > 0 ? 'up' : (t.pnl < 0 ? 'down' : 'muted')}">${t.side === 'SELL' ? (t.pnl >= 0 ? '+' : '') + '¥' + f2(t.pnl) : '--'}</td>
+        <td><button class="btn-warn btn-sm" onclick="undoSingleTrade('${tid}')">↩️ 撤销</button></td>
       </tr>
     `;
   }).join('');
+  updateUndoSelectionUi();
 }
 
 function recordDailySnapshot() {
@@ -1555,6 +1688,7 @@ function exportSnapshotsCsv() {
 function resetAllLedger() {
   if (!confirm('确认将 4 套策略账本全部清零？（建议先导出备份）')) return;
   ledger = defaultLedger();
+  selectedTradeIds.clear();
   saveLocalLedger();
   renderAll();
   showToast('已重置清零账本');
