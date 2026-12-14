@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美股宽基闲钱 BOLL 网格傻瓜工作台 (SPY / QQQ)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      /* 价格涨跌：红涨绿跌 */
+      --up: #ef4444;
+      --down: #22c55e;
+      /* 傻瓜指引色系 */
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --accent: #38bdf8;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 14px 12px 64px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .space-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    h1 { font-size: 18px; margin: 0; font-weight: 700; }
+    h2 { font-size: 16px; margin: 0; font-weight: 700; }
+
+    button, a.nav-btn {
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover, a.nav-btn:hover { border-color: var(--accent); background: #26354d; }
+    .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-ok { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.6); color: #6ee7b7; }
+    .btn-warn { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.55); color: #fcd34d; }
+    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.55); color: #fca5a5; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      white-space: nowrap;
+    }
+    .badge-ok { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.14); }
+    .badge-warn { border-color: rgba(245,158,11,0.5); color: #fcd34d; background: rgba(245,158,11,0.14); }
+    .badge-accent { border-color: rgba(56,189,248,0.55); color: #7dd3fc; background: rgba(56,189,248,0.14); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card.st-ok     { border-top: 4px solid var(--ok); }
+    .card.st-warn   { border-top: 4px solid var(--warn); }
+    .card.st-danger { border-top: 4px solid var(--danger); }
+
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .banner-ok     { background: var(--ok-bg);     border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; }
+    .banner-warn   { background: var(--warn-bg);   border: 1px solid rgba(245,158,11,0.5); color: #fcd34d; }
+    .banner-danger { background: var(--danger-bg); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; }
+
+    .order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .order-grid { grid-template-columns: 1fr; } }
+    .order-box {
+      background: #0d1526;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .order-box.buy-active  { border-color: rgba(16,185,129,0.55); }
+    .order-box.sell-active { border-color: rgba(239,68,68,0.55); }
+    .order-box.locked      { opacity: 0.58; border-style: dashed; }
+    .order-title { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .order-price { font-size: 22px; font-weight: 800; margin: 4px 0 2px; }
+    .order-sub   { font-size: 11px; color: var(--muted); }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #0d1526;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    @media (max-width: 520px) { .metric-strip { grid-template-columns: repeat(2, 1fr); } }
+    .m-lbl { font-size: 10px; color: var(--muted); }
+    .m-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .seg-btn {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      padding: 4px 9px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .seg-btn.active { background: #0284c7; color: #fff; }
+
+    .lot-box {
+      background: #0d1526;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .lot-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+    .lot-table th, .lot-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    .lot-table th:first-child, .lot-table td:first-child { text-align: left; }
+    .lot-table th { color: var(--muted); font-weight: 600; }
+
+    .protect-alert {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.55);
+      color: #fde68a;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 999;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 11px; color: var(--muted); }
+    .field input, .field select {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 9px; border-radius: 7px; font-size: 13px; font-family: ui-monospace, monospace;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px;
+      background: #1e293b; border: 1px solid var(--accent); color: #fff;
+      padding: 9px 14px; border-radius: 10px; font-size: 12px;
+      display: none; z-index: 1000; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="panel space-between">
+    <div>
+      <div class="row">
+        <h1>🇺🇸 美股宽基闲钱 BOLL 网格傻瓜工作台 (SPY / QQQ)</h1>
+        <span id="badgeUsDate" class="badge">加载中...</span>
+        <span id="badgeSync" class="badge">☁️ 本地美股账本</span>
+      </div>
+      <div class="muted" style="margin-top:4px;">
+        全历史 bias250 三段式开关（&lt;20%停格转长仓 / 20–75%闲钱增厚 / &gt;75%只卖不买）· 支持上轨 +2σ 与中轨 MA20 快卖切换 · 红涨绿跌
+      </div>
+    </div>
+    <div class="row">
+      <a href="./index.html" class="nav-btn">🇨🇳 返回红利低波界面</a>
+      <button onclick="copyDailyOrders()" class="btn-primary">📋 复制今日挂单</button>
+      <button onclick="reloadData()">🔄 刷新行情</button>
+      <button onclick="openSyncModal()">☁️ Gist 同步</button>
+    </div>
+  </div>
+
+  <div id="warnBanner" class="panel" style="display:none; background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.5); color:#fde68a;">
+    ⚠️ 未读取到 <code>data/us_boll_data.json</code>，请先在 GitHub <b>Actions</b> 中运行一次 <code>Update US BOLL Grid Data</code> 生成 SPY 与 QQQ 全历史数据。
+  </div>
+
+  <div class="cards-grid" id="cardsGrid"></div>
+</div>
+
+<!-- 录入买入弹窗 -->
+<div class="modal-mask" id="buyModal">
+  <div class="modal">
+    <div class="space-between" style="margin-bottom:12px;">
+      <h2 id="buyModalTitle">记录美股买入</h2>
+      <button class="btn-sm" onclick="closeModal('buyModal')">✕ 关闭</button>
+    </div>
+    <div class="field"><label>成交日期</label><input id="inBuyDate" type="date" /></div>
+    <div class="field"><label>成交价格 ($)</label><input id="inBuyPrice" type="number" step="0.01" /></div>
+    <div class="field"><label>成交股数 (1股起)</label><input id="inBuyShares" type="number" step="1" /></div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn-ok" onclick="confirmBuy()">✅ 确认入账</button>
+    </div>
+  </div>
+</div>
+
+<!-- 录入卖出弹窗 -->
+<div class="modal-mask" id="sellModal">
+  <div class="modal">
+    <div class="space-between" style="margin-bottom:12px;">
+      <h2 id="sellModalTitle">记录 LIFO 卖出</h2>
+      <button class="btn-sm" onclick="closeModal('sellModal')">✕ 关闭</button>
+    </div>
+    <p id="sellModalInfo" class="muted" style="margin-top:0;"></p>
+    <div class="field"><label>卖出价格 ($)</label><input id="inSellPrice" type="number" step="0.01" /></div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn-danger" onclick="confirmSell()">💰 确认卖出并记入盈利</button>
+    </div>
+  </div>
+</div>
+
+<!-- 参数设置弹窗 -->
+<div class="modal-mask" id="cfgModal">
+  <div class="modal">
+    <div class="space-between" style="margin-bottom:12px;">
+      <h2 id="cfgModalTitle">调整美股网格参数</h2>
+      <button class="btn-sm" onclick="closeModal('cfgModal')">✕ 关闭</button>
+    </div>
+    <div class="field"><label>单格买入金额 ($ USD)</label><input id="edUnitCash" type="number" step="100" /></div>
+    <div class="field"><label>最小价差过滤 %（上笔成本下跌至少 X% 才买下一格）</label><input id="edMinDrop" type="number" step="0.1" min="0" max="15" /></div>
+    <div class="field"><label>最大持仓份数上限</label><input id="edMaxGrids" type="number" step="1" min="1" max="20" /></div>
+    <div class="field"><label>止盈目标轨位</label>
+      <select id="edExitMode">
+        <option value="upper">布林上轨 (+2σ) · 稳健吃波段 (SPY胜率93.4%)</option>
+        <option value="mid">布林中轨 (MA20) · 短期快进快出 (90%一月内出局)</option>
+      </select>
+    </div>
+    <div class="field"><label>允许开格下限分位 %（低于此值停格转长仓，默认 20）</label><input id="edZoneLo" type="number" step="1" min="0" max="50" /></div>
+    <div class="field"><label>允许开格上限分位 %（高于此值高位熔断，默认 75）</label><input id="edZoneHi" type="number" step="1" min="50" max="100" /></div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn-primary" onclick="saveCfg()">💾 保存参数</button>
+      <button class="btn-warn" onclick="resetSingleCfg()">↩️ 恢复默认</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gist 云同步弹窗 -->
+<div class="modal-mask" id="syncModal">
+  <div class="modal">
+    <div class="space-between" style="margin-bottom:12px;">
+      <h2>☁️ GitHub 私有 Gist 云端同步（独立美股账本）</h2>
+      <button class="btn-sm" onclick="closeModal('syncModal')">✕ 关闭</button>
+    </div>
+    <p class="muted" style="margin-top:0;">独立保存至 <code>us_boll_workbench.json</code>，与你原有红利低波 Gist 数据完全隔离不冲突。</p>
+    <div class="field"><label>GitHub Token (Classic，勾选 <b>gist</b> 权限)</label><input id="cfgToken" type="password" placeholder="ghp_xxxxxxxxxxxx" /></div>
+    <div class="field"><label>私有 Gist ID（可填同一个 Gist ID 或留空新建）</label><input id="cfgGistId" type="text" placeholder="留空后点一键创建" /></div>
+    <div class="row" style="margin-bottom:10px;">
+      <button class="btn-primary" onclick="saveGistCfg()">💾 保存配置</button>
+      <button onclick="createPrivateGist()">✨ 一键创建私有 Gist</button>
+    </div>
+    <div class="row" style="padding-top:10px; border-top:1px solid var(--border);">
+      <button onclick="pullFromGist(false)">⬇️ 从云端拉取</button>
+      <button onclick="pushToGist(true)">⬆️ 推送到云端</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_STATE = 'us_boll_workbench_state_v1';
+const STORAGE_GIST  = 'us_boll_workbench_gist_v1';
+const GIST_FILENAME = 'us_boll_workbench.json';
+
+let usData = null;
+let items = [];
+let activeCode = null;
+let sellLotIndex = -1;
+
+function defaultBook(item) {
+  return {
+    unitCash: 2000,
+    minDrop: item.default_drop ?? 2.0,
+    maxGrids: item.default_grids ?? 8,
+    exitMode: 'upper',
+    zoneLo: item.zone_lo ?? 20,
+    zoneHi: item.zone_hi ?? 75,
+    lots: [],
+    realizedPnl: 0,
+    closedCount: 0,
+    movedToCoreCount: 0
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const s = localStorage.getItem(STORAGE_STATE);
+    if (s) return JSON.parse(s);
+  } catch (e) {}
+  return { books: {}, updatedAt: new Date().toISOString() };
+}
+
+function saveState() {
+  state.updatedAt = new Date().toISOString();
+  localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+}
+
+function getBook(item) {
+  if (!state.books[item.code]) state.books[item.code] = defaultBook(item);
+  return Object.assign(defaultBook(item), state.books[item.code]);
+}
+
+function getGistCfg() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_GIST) || '{}'); }
+  catch (e) { return {}; }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function computeGuidance(item) {
+  const book = getBook(item);
+  const lots = book.lots || [];
+  const bp = item.bias_pct;
+
+  let regime = 'ALLOW', cardCls = 'st-ok', bannerCls = 'banner-ok', bannerText = '', regimeSub = '';
+  if (bp !== null && bp < book.zoneLo) {
+    regime = 'BELOW_CORE';
+    cardCls = 'st-danger';
+    bannerCls = 'banner-danger';
+    bannerText = `🔴 停开 BOLL 网格（全历史分位 ${bp.toFixed(1)}% < ${book.zoneLo}%）→ 转长仓加仓`;
+    regimeSub = '深熊区布林通道向下易割肉，禁止开新格；已有网格筹码建议转入长期底仓';
+  } else if (bp !== null && bp > book.zoneHi) {
+    regime = 'ABOVE_STOP';
+    cardCls = 'st-warn';
+    bannerCls = 'banner-warn';
+    bannerText = `🟠 高位熔断（全历史分位 ${bp.toFixed(1)}% > ${book.zoneHi}%）→ 只卖不买`;
+    regimeSub = '停止新开买单，手里已有筹码继续按轨位止盈落袋';
+  } else {
+    regime = 'ALLOW';
+    cardCls = 'st-ok';
+    bannerCls = 'banner-ok';
+    bannerText = `🟢 常规合理区（全历史分位 ${bp !== null ? bp.toFixed(1) + '%' : '--'} ∈ ${book.zoneLo}-${book.zoneHi}%）→ 允许 BOLL 增厚`;
+    regimeSub = book.exitMode === 'mid'
+      ? '短期快钱档：中轨 MA20 止盈（SPY 历史 90% 交易 1 个月内出局）'
+      : '稳健增厚档：上轨 +2σ 止盈（SPY 32 年历史单笔胜率 93.4%）';
+  }
+
+  const slotsLeft = Math.max(0, book.maxGrids - lots.length);
+  const canBuy = (regime === 'ALLOW') && (slotsLeft > 0) && (item.bb_lo !== null);
+  let buyPx = item.bb_lo;
+  let buyReason = '昨日布林下轨 (-2σ)';
+  if (lots.length > 0 && book.minDrop > 0 && buyPx !== null) {
+    const spreadCap = lots[lots.length - 1].price * (1 - book.minDrop / 100);
+    if (spreadCap < buyPx) {
+      buyPx = spreadCap;
+      buyReason = `受最小价差(-${book.minDrop}%)约束压低`;
+    }
+  }
+  const buyGapPct = (buyPx !== null && item.close > 0) ? (buyPx / item.close - 1) * 100 : null;
+  const sugShares = (buyPx && buyPx > 0) ? Math.floor(book.unitCash / buyPx) : 0;
+
+  const sellLot = lots.length > 0 ? lots[lots.length - 1] : null;
+  const sellPx = book.exitMode === 'mid' ? item.ma20 : item.bb_hi;
+  const sellGapPct = (sellPx !== null && item.close > 0) ? (sellPx / item.close - 1) * 100 : null;
+  const estProfitPct = (sellLot && sellPx) ? (sellPx / sellLot.price - 1) * 100 : null;
+  const sellBelowCost = (estProfitPct !== null && estProfitPct < 0);
+  const showCoreTransfer = (regime === 'BELOW_CORE') && (lots.length > 0);
+
+  const totalShares = lots.reduce((s, x) => s + Number(x.shares), 0);
+  const totalCost = lots.reduce((s, x) => s + Number(x.price) * Number(x.shares), 0);
+  const mktVal = totalShares * item.close;
+  const floatPnl = mktVal - totalCost;
+  const floatPct = totalCost > 0 ? (floatPnl / totalCost) * 100 : 0;
+
+  return {
+    item, book, regime, cardCls, bannerCls, bannerText, regimeSub,
+    lots, slotsLeft, canBuy, buyPx, buyReason, buyGapPct, sugShares,
+    sellLot, sellPx, sellGapPct, estProfitPct, sellBelowCost, showCoreTransfer,
+    totalShares, mktVal, floatPnl, floatPct
+  };
+}
+
+async function reloadData() {
+  try {
+    const resp = await fetch('./data/us_boll_data.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    usData = await resp.json();
+    items = usData.items || [];
+    document.getElementById('warnBanner').style.display = 'none';
+    const b = document.getElementById('badgeUsDate');
+    b.className = 'badge badge-accent';
+    b.textContent = `美股最新日 ${usData.us_date || '--'}`;
+    renderAll();
+    showToast(`已加载 SPY / QQQ 全历史行情 (${usData.us_date})`);
+  } catch (e) {
+    document.getElementById('warnBanner').style.display = 'block';
+    const b = document.getElementById('badgeUsDate');
+    b.className = 'badge badge-warn';
+    b.textContent = '待运行 Actions 生成数据';
+    renderAll();
+  }
+}
+
+function setExitMode(code, mode) {
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  const b = getBook(it);
+  b.exitMode = mode;
+  state.books[code] = b;
+  saveState();
+  renderAll();
+  autoPushGist();
+}
+
+function renderAll() {
+  updateSyncBadge();
+  const grid = document.getElementById('cardsGrid');
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="panel muted" style="text-align:center;">暂无美股行情，请先运行 GitHub Actions 更新脚本</div>';
+    return;
+  }
+
+  grid.innerHTML = items.map(it => {
+    const g = computeGuidance(it);
+    const chgCls = it.chg_pct >= 0 ? 'up' : 'down';
+    const fpCls = g.floatPnl >= 0 ? 'up' : 'down';
+    const rpCls = g.book.realizedPnl >= 0 ? 'up' : 'down';
+
+    let buyBoxHtml = '';
+    if (g.regime === 'BELOW_CORE') {
+      buyBoxHtml = `
+        <div class="order-box locked">
+          <div class="order-title">今日网格买单（已熔断）</div>
+          <div class="order-price mono" style="font-size:17px; color:#fca5a5;">⛔ 暂停开新格</div>
+          <div class="order-sub">分位 ${it.bias_pct}% &lt; ${g.book.zoneLo}%，请转长期底仓金字塔分批</div>
+        </div>`;
+    } else if (g.regime === 'ABOVE_STOP') {
+      buyBoxHtml = `
+        <div class="order-box locked">
+          <div class="order-title">今日网格买单（高位停买）</div>
+          <div class="order-price mono" style="font-size:17px; color:#fcd34d;">🟠 禁止新开买单</div>
+          <div class="order-sub">分位 ${it.bias_pct}% &gt; ${g.book.zoneHi}%，等回落合理区再启动</div>
+        </div>`;
+    } else if (g.slotsLeft <= 0) {
+      buyBoxHtml = `
+        <div class="order-box locked">
+          <div class="order-title">今日网格买单（已满格）</div>
+          <div class="order-price mono" style="font-size:17px; color:#94a3b8;">已达上限 ${g.lots.length}/${g.book.maxGrids} 份</div>
+          <div class="order-sub">等待反弹卖出释放额度后再买</div>
+        </div>`;
+    } else {
+      buyBoxHtml = `
+        <div class="order-box buy-active">
+          <div class="space-between">
+            <span class="order-title">🟢 今日限价买单 (第 ${g.lots.length + 1}/${g.book.maxGrids} 格)</span>
+            <button class="btn-ok btn-sm" onclick="openBuyModal('${it.code}')">+ 记买入</button>
+          </div>
+          <div class="order-price mono" style="color:#34d399;">$${g.buyPx !== null ? g.buyPx.toFixed(2) : '--'}</div>
+          <div class="order-sub">
+            距昨收 <b class="mono">${g.buyGapPct !== null ? g.buyGapPct.toFixed(2) + '%' : '--'}</b> · 建议 <b>${g.sugShares} 股</b> (${g.buyReason})
+          </div>
+        </div>`;
+    }
+
+    let sellBoxHtml = '';
+    if (!g.sellLot) {
+      sellBoxHtml = `
+        <div class="order-box locked">
+          <div class="order-title">今日限价卖单 (${g.book.exitMode === 'mid' ? '中轨 MA20' : '上轨 +2σ'})</div>
+          <div class="order-price mono" style="font-size:17px; color:#94a3b8;">空仓待买</div>
+          <div class="order-sub">参考目标轨位：$${g.sellPx !== null ? g.sellPx.toFixed(2) : '--'} (${g.sellGapPct !== null ? (g.sellGapPct >= 0 ? '+' : '') + g.sellGapPct.toFixed(2) + '%' : '--'})</div>
+        </div>`;
+    } else {
+      sellBoxHtml = `
+        <div class="order-box sell-active">
+          <div class="space-between">
+            <span class="order-title">🔴 今日 LIFO 限价卖单 (${g.book.exitMode === 'mid' ? 'MA20' : '+2σ'})</span>
+            <button class="btn-danger btn-sm" onclick="openSellModal('${it.code}')">- 记卖出</button>
+          </div>
+          <div class="order-price mono" style="color:#f87171;">$${g.sellPx !== null ? g.sellPx.toFixed(2) : '--'}</div>
+          <div class="order-sub">
+            卖出 <b>${g.sellLot.shares} 股</b> (成本 $${g.sellLot.price.toFixed(2)}) · 预计本笔
+            <b class="${g.estProfitPct >= 0 ? 'up' : 'down'}">${g.estProfitPct >= 0 ? '+' : ''}${g.estProfitPct.toFixed(2)}%</b>
+            ${g.sellBelowCost ? '<span style="color:#fcd34d;"> ⚠️低于成本慎卖</span>' : ''}
+          </div>
+        </div>`;
+    }
+
+    const protectHtml = g.showCoreTransfer ? `
+      <div class="protect-alert">
+        <span>⚠️ <b>穿底保护触发：</b>当前分位 ${it.bias_pct}% 已跌破 ${g.book.zoneLo}%，继续按上轨卖出易亏损割肉，建议把现有 ${g.lots.length} 格直接转入长期底仓锁仓！</span>
+        <button class="btn-warn btn-sm" onclick="transferToCore('${it.code}')">🔒 一键转入长仓</button>
+      </div>` : '';
+
+    const lotsHtml = g.lots.length === 0
+      ? '<div class="muted" style="margin-top:4px;">当前无在场美股网格持仓</div>'
+      : `<table class="lot-table mono">
+          <thead><tr><th># / 买入日</th><th>成本</th><th>股数</th><th>当前浮盈</th><th>操作</th></tr></thead>
+          <tbody>
+            ${g.lots.map((lt, idx) => {
+              const p = (it.close / lt.price - 1) * 100;
+              return `<tr>
+                <td>#${idx + 1} ${lt.date}</td>
+                <td>$${lt.price.toFixed(2)}</td>
+                <td>${lt.shares}</td>
+                <td class="${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '+' : ''}${p.toFixed(2)}%</td>
+                <td><button class="btn-sm" onclick="deleteLot('${it.code}', ${idx})" title="删除误录">✕</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+
+    return `
+      <div class="card ${g.cardCls}">
+        <div class="space-between">
+          <div>
+            <div class="row">
+              <h2><span class="mono">${it.code}</span> ${it.name}</h2>
+              <span class="badge">美股 · T+0 · 1股</span>
+              ${it.caution ? '<span class="badge badge-warn">⚠️ 高波警示</span>' : ''}
+              <span class="muted">平替 ${it.alt}</span>
+            </div>
+            <div class="muted" style="margin-top:2px;">${it.date} 收盘 · 全历史 ${it.start_ym} 起 (${it.years} 年)</div>
+          </div>
+          <div style="text-align:right;" class="mono">
+            <div style="font-size:20px; font-weight:800;">$${it.close.toFixed(2)}</div>
+            <div class="${chgCls}" style="font-weight:700;">${it.chg_pct >= 0 ? '+' : ''}${it.chg_pct.toFixed(2)}%</div>
+          </div>
+        </div>
+
+        <div class="status-banner ${g.bannerCls}">
+          <div>
+            <div>${g.bannerText}</div>
+            <div style="font-size:11px; font-weight:500; opacity:0.9; margin-top:2px;">${g.regimeSub}</div>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn ${g.book.exitMode === 'upper' ? 'active' : ''}" onclick="setExitMode('${it.code}', 'upper')">上轨+2σ卖</button>
+            <button class="seg-btn ${g.book.exitMode === 'mid' ? 'active' : ''}" onclick="setExitMode('${it.code}', 'mid')">中轨MA20快卖</button>
+          </div>
+        </div>
+
+        ${protectHtml}
+
+        <div class="order-grid">
+          ${buyBoxHtml}
+          ${sellBoxHtml}
+        </div>
+
+        <div class="metric-strip mono">
+          <div>
+            <div class="m-lbl">全历史 bias250 分位</div>
+            <div class="m-val" style="color:${it.bias_pct < 20 ? '#fca5a5' : (it.bias_pct > 75 ? '#fcd34d' : '#34d399')};">
+              ${it.bias_pct !== null ? it.bias_pct.toFixed(1) + '%' : '--'} <span class="muted">(${it.bias250 >= 0 ? '+' : ''}${it.bias250}%)</span>
+            </div>
+          </div>
+          <div>
+            <div class="m-lbl">布林通道 (下/中/上)</div>
+            <div class="m-val" style="font-size:11px;">$${it.bb_lo} / $${it.ma20} / $${it.bb_hi}</div>
+          </div>
+          <div>
+            <div class="m-lbl">BOLL %B / 量比</div>
+            <div class="m-val">${it.pct_b !== null ? it.pct_b.toFixed(0) + '%' : '--'} <span class="muted">/ ${it.vol_ratio ?? '--'}x</span></div>
+          </div>
+          <div>
+            <div class="m-lbl">距历史高点 / ATR%</div>
+            <div class="m-val">${it.dd_ath}% <span class="muted">/ ${it.atr_pct}%</span></div>
+          </div>
+        </div>
+
+        <div class="lot-box">
+          <div class="space-between">
+            <div class="row" style="gap:10px;">
+              <span><b>在场网格：</b><span class="mono">${g.lots.length}/${g.book.maxGrids} 格 (${g.totalShares} 股)</span></span>
+              <span><b>浮盈：</b><span class="mono ${fpCls}">${g.floatPnl >= 0 ? '+' : ''}$${g.floatPnl.toFixed(0)} (${g.floatPct >= 0 ? '+' : ''}${g.floatPct.toFixed(1)}%)</span></span>
+              <span><b>已落袋：</b><span class="mono ${rpCls}">${g.book.realizedPnl >= 0 ? '+' : ''}$${g.book.realizedPnl.toFixed(0)} (${g.book.closedCount}笔)</span></span>
+            </div>
+            <button class="btn-sm" onclick="openCfgModal('${it.code}')">⚙️ 参数 ($${g.book.unitCash}/格 · 价差≥${g.book.minDrop}%)</button>
+          </div>
+          ${lotsHtml}
+        </div>
+
+        <div class="muted" style="font-size:11px;">💡 ${it.note}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openBuyModal(code) {
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  activeCode = code;
+  const g = computeGuidance(it);
+  document.getElementById('buyModalTitle').textContent = `记录买入：${it.code} ${it.name}`;
+  document.getElementById('inBuyDate').value = todayStr();
+  document.getElementById('inBuyPrice').value = g.buyPx !== null ? g.buyPx.toFixed(2) : it.close.toFixed(2);
+  document.getElementById('inBuyShares').value = g.sugShares || 1;
+  document.getElementById('buyModal').classList.add('open');
+}
+
+function confirmBuy() {
+  const it = items.find(x => x.code === activeCode);
+  if (!it) return;
+  const date = document.getElementById('inBuyDate').value || todayStr();
+  const price = parseFloat(document.getElementById('inBuyPrice').value);
+  const shares = parseInt(document.getElementById('inBuyShares').value, 10);
+  if (!(price > 0) || !(shares > 0)) return showToast('请输入有效价格与股数');
+  const b = getBook(it);
+  b.lots.push({ id: Date.now(), date, price, shares });
+  state.books[it.code] = b;
+  saveState();
+  closeModal('buyModal');
+  renderAll();
+  showToast(`已记录 ${it.code} 买入 ${shares} 股 @ $${price}`);
+  autoPushGist();
+}
+
+function openSellModal(code) {
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  const g = computeGuidance(it);
+  if (!g.sellLot) return showToast('当前空仓无卖单');
+  activeCode = code;
+  sellLotIndex = g.lots.length - 1;
+  document.getElementById('sellModalTitle').textContent = `记录 LIFO 卖出：${it.code} ${it.name}`;
+  document.getElementById('sellModalInfo').textContent = `卖出第 #${sellLotIndex + 1} 格：${g.sellLot.shares} 股，买入成本 $${g.sellLot.price.toFixed(2)} (${g.sellLot.date})`;
+  document.getElementById('inSellPrice').value = g.sellPx !== null ? g.sellPx.toFixed(2) : it.close.toFixed(2);
+  document.getElementById('sellModal').classList.add('open');
+}
+
+function confirmSell() {
+  const it = items.find(x => x.code === activeCode);
+  if (!it || sellLotIndex < 0) return;
+  const sellPrice = parseFloat(document.getElementById('inSellPrice').value);
+  if (!(sellPrice > 0)) return showToast('请输入有效卖出价');
+  const b = getBook(it);
+  const [lot] = b.lots.splice(sellLotIndex, 1);
+  const pnl = (sellPrice - lot.price) * lot.shares;
+  b.realizedPnl = (b.realizedPnl || 0) + pnl;
+  b.closedCount = (b.closedCount || 0) + 1;
+  state.books[it.code] = b;
+  saveState();
+  closeModal('sellModal');
+  renderAll();
+  showToast(`已平仓 ${it.code} ${lot.shares} 股，本笔盈亏 ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(1)}`);
+  autoPushGist();
+}
+
+function transferToCore(code) {
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  const b = getBook(it);
+  if (!confirm(`确认将 ${code} 当前 ${b.lots.length} 格网格持仓移出短线网格、转入长期底仓锁仓？`)) return;
+  b.movedToCoreCount = (b.movedToCoreCount || 0) + b.lots.length;
+  b.lots = [];
+  state.books[code] = b;
+  saveState();
+  renderAll();
+  showToast(`已将 ${code} 穿底网格筹码转入长仓账本`);
+  autoPushGist();
+}
+
+function deleteLot(code, idx) {
+  if (!confirm('确认删除这条持仓记录？')) return;
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  const b = getBook(it);
+  b.lots.splice(idx, 1);
+  state.books[code] = b;
+  saveState();
+  renderAll();
+  autoPushGist();
+}
+
+function openCfgModal(code) {
+  const it = items.find(x => x.code === code);
+  if (!it) return;
+  activeCode = code;
+  const b = getBook(it);
+  document.getElementById('cfgModalTitle').textContent = `网格参数：${it.code} ${it.name}`;
+  document.getElementById('edUnitCash').value = b.unitCash;
+  document.getElementById('edMinDrop').value = b.minDrop;
+  document.getElementById('edMaxGrids').value = b.maxGrids;
+  document.getElementById('edExitMode').value = b.exitMode;
+  document.getElementById('edZoneLo').value = b.zoneLo;
+  document.getElementById('edZoneHi').value = b.zoneHi;
+  document.getElementById('cfgModal').classList.add('open');
+}
+
+function saveCfg() {
+  const it = items.find(x => x.code === activeCode);
+  if (!it) return;
+  const b = getBook(it);
+  b.unitCash = Math.max(100, parseFloat(document.getElementById('edUnitCash').value) || 2000);
+  b.minDrop = Math.max(0, parseFloat(document.getElementById('edMinDrop').value) || 0);
+  b.maxGrids = Math.max(1, parseInt(document.getElementById('edMaxGrids').value, 10) || 8);
+  b.exitMode = document.getElementById('edExitMode').value;
+  b.zoneLo = Math.max(0, Math.min(50, parseFloat(document.getElementById('edZoneLo').value) || 20));
+  b.zoneHi = Math.max(50, Math.min(100, parseFloat(document.getElementById('edZoneHi').value) || 75));
+  state.books[it.code] = b;
+  saveState();
+  closeModal('cfgModal');
+  renderAll();
+  showToast(`已保存 ${it.code} 网格参数`);
+  autoPushGist();
+}
+
+function resetSingleCfg() {
+  const it = items.find(x => x.code === activeCode);
+  if (!it) return;
+  const old = getBook(it);
+  const def = defaultBook(it);
+  def.lots = old.lots;
+  def.realizedPnl = old.realizedPnl;
+  def.closedCount = old.closedCount;
+  state.books[it.code] = def;
+  saveState();
+  closeModal('cfgModal');
+  renderAll();
+  showToast(`已恢复 ${it.code} 默认参数`);
+  autoPushGist();
+}
+
+function copyDailyOrders() {
+  const lines = [`【美股宽基闲钱 BOLL 挂单 · ${usData?.us_date || ''}】`];
+  items.forEach(it => {
+    const g = computeGuidance(it);
+    const buyPart = g.canBuy ? `挂买 $${g.buyPx.toFixed(2)} × ${g.sugShares}股` : (g.regime === 'BELOW_CORE' ? '停格转长仓' : (g.regime === 'ABOVE_STOP' ? '高位停买' : '满格停买'));
+    const sellPart = g.sellLot ? `挂卖 $${g.sellPx.toFixed(2)} × ${g.sellLot.shares}股 (${g.book.exitMode === 'mid' ? 'MA20' : '+2σ'})` : '无卖单';
+    lines.push(`${it.code} [分位${it.bias_pct}%] | ${buyPart} | ${sellPart}`);
+  });
+  const txt = lines.join('\n');
+  navigator.clipboard?.writeText(txt).then(() => showToast('已复制今日 SPY/QQQ 挂单清单'), () => alert(txt));
+}
+
+function updateSyncBadge() {
+  const cfg = getGistCfg();
+  const b = document.getElementById('badgeSync');
+  if (cfg.token && cfg.gistId) {
+    b.className = 'badge badge-ok';
+    if (!b.dataset.custom) b.textContent = `☁️ Gist 已绑 (${cfg.gistId.slice(0, 6)}...)`;
+  } else {
+    b.className = 'badge';
+    b.textContent = '☁️ 本地美股账本';
+  }
+}
+
+function openSyncModal() {
+  const cfg = getGistCfg();
+  document.getElementById('cfgToken').value = cfg.token || '';
+  document.getElementById('cfgGistId').value = cfg.gistId || '';
+  document.getElementById('syncModal').classList.add('open');
+}
+
+function saveGistCfg() {
+  localStorage.setItem(STORAGE_GIST, JSON.stringify({
+    token: document.getElementById('cfgToken').value.trim(),
+    gistId: document.getElementById('cfgGistId').value.trim()
+  }));
+  updateSyncBadge();
+  showToast('Gist 配置已保存');
+}
+
+async function createPrivateGist() {
+  const token = document.getElementById('cfgToken').value.trim();
+  if (!token) return showToast('请先填写 Token');
+  try {
+    const resp = await fetch('https://api.github.com/gists', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        description: '美股 SPY/QQQ 闲钱 BOLL 网格账本（私有）',
+        public: false,
+        files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } }
+      })
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    document.getElementById('cfgGistId').value = data.id;
+    localStorage.setItem(STORAGE_GIST, JSON.stringify({ token, gistId: data.id }));
+    updateSyncBadge();
+    showToast(`私有 Gist 创建成功 (${data.id.slice(0, 8)}...)`);
+  } catch (e) { showToast('创建失败: ' + e.message); }
+}
+
+async function pushToGist(notify = false) {
+  const cfg = getGistCfg();
+  if (!cfg.token || !cfg.gistId) { if (notify) showToast('请先配置 Token 与 Gist ID'); return; }
+  const b = document.getElementById('badgeSync');
+  try {
+    const resp = await fetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId), {
+      method: 'PATCH',
+      headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } } })
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    b.className = 'badge badge-ok';
+    b.dataset.custom = '1';
+    b.textContent = `☁️ 已同步 ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`;
+    if (notify) showToast('已推送到私有 Gist');
+  } catch (e) {
+    b.className = 'badge badge-warn';
+    b.dataset.custom = '1';
+    b.textContent = '⚠️ 同步失败';
+    if (notify) showToast('推送失败: ' + e.message);
+  }
+}
+
+function autoPushGist() {
+  const cfg = getGistCfg();
+  if (cfg.token && cfg.gistId) pushToGist(false);
+}
+
+async function pullFromGist(silent = false) {
+  const cfg = getGistCfg();
+  if (!cfg.token || !cfg.gistId) { if (!silent) showToast('请先配置 Token 与 Gist ID'); return; }
+  try {
+    const resp = await fetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId), {
+      headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const file = data.files && data.files[GIST_FILENAME];
+    if (!file || !file.content) throw new Error('云端无状态文件');
+    state = JSON.parse(file.content);
+    saveState();
+    renderAll();
+    if (!silent) showToast('已从私有 Gist 拉取最新美股账本');
+  } catch (e) { if (!silent) showToast('拉取失败: ' + e.message); }
+}
+
+(async function init() {
+  await reloadData();
+  const cfg = getGistCfg();
+  if (cfg.token && cfg.gistId) await pullFromGist(true);
+})();
+</script>
+</body>
+</html>
