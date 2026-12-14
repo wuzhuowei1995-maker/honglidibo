@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "is_placeholder": false,
-  "updated_at_bjt": "2026-12-14 21:57:12",
+  "updated_at_bjt": "2026-12-15 02:44:34",
   "symbols": {
     "512890": {
       "code": "512890",
@@ -375,7 +375,7 @@
       "tx_symbol": "sh515100",
       "ticker": "515100.SS",
       "name": "红利低波100ETF",
-      "data_source": "tencent_qfq+qt",
+      "data_source": "tencent_qfq",
       "is_placeholder": false,
       "latest_date": "2026-12-14",
       "history_start": "2020-07-03",
