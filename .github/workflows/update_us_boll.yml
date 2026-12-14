@@ -1,0 +1,36 @@
+name: Update US BOLL Grid Data
+
+on:
+  schedule:
+    - cron: '40 21 * * 1-5'   # 美股夏令时收盘后 (北京时间 05:40)
+    - cron: '40 22 * * 1-5'   # 美股冬令时收盘后 (北京时间 06:40)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-us:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch SPY & QQQ full-history BOLL data
+        run: python scripts/update_us_boll.py
+
+      - name: Commit updated US JSON
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/us_boll_data.json
+          git diff --staged --quiet || git commit -m "chore: update US SPY/QQQ BOLL data"
+          git push
