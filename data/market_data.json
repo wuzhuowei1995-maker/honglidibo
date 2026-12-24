@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "is_placeholder": false,
-  "updated_at_bjt": "2026-12-23 23:49:42",
+  "updated_at_bjt": "2026-12-24 22:44:48",
   "symbols": {
     "512890": {
       "code": "512890",
@@ -10,52 +10,39 @@
       "name": "红利低波ETF",
       "data_source": "tencent_qfq+qt",
       "is_placeholder": false,
-      "latest_date": "2026-12-23",
+      "latest_date": "2026-12-24",
       "history_start": "2019-01-18",
-      "history_days": 1922,
-      "close": 1.246,
-      "daily_chg_pct": 0.73,
-      "ma5": 1.235,
-      "ma20": 1.243,
+      "history_days": 1923,
+      "close": 1.242,
+      "daily_chg_pct": -0.32,
+      "ma5": 1.238,
+      "ma20": 1.242,
       "ma250": 1.185,
-      "atr14": 0.014,
-      "atr14_pct": 1.12,
+      "atr14": 0.0138,
+      "atr14_pct": 1.11,
       "amp60_pct": 1.33,
-      "bias250_pct_val": 5.17,
-      "bias250_rank": 47.8,
+      "bias250_pct_val": 4.81,
+      "bias250_rank": 44.3,
       "circuit_breaker": false,
       "boll_ddof1": {
-        "mid": 1.2431,
-        "upper": 1.258,
-        "lower": 1.228,
-        "upper_raw": 1.2584,
-        "lower_raw": 1.2278,
-        "bandwidth_pct": 2.47,
-        "pct_b": 59.5
+        "mid": 1.2422,
+        "upper": 1.255,
+        "lower": 1.229,
+        "upper_raw": 1.255,
+        "lower_raw": 1.2293,
+        "bandwidth_pct": 2.06,
+        "pct_b": 49.4
       },
       "boll_ddof0": {
-        "mid": 1.2431,
-        "upper": 1.258,
-        "lower": 1.228,
-        "upper_raw": 1.258,
-        "lower_raw": 1.2282,
-        "bandwidth_pct": 2.4,
-        "pct_b": 59.7
+        "mid": 1.2422,
+        "upper": 1.255,
+        "lower": 1.23,
+        "upper_raw": 1.2546,
+        "lower_raw": 1.2297,
+        "bandwidth_pct": 2.01,
+        "pct_b": 49.4
       },
       "recent_25": [
-        {
-          "date": "2026-11-19",
-          "open": 1.269,
-          "high": 1.273,
-          "low": 1.26,
-          "close": 1.266,
-          "ma20": 1.2373,
-          "atr14": 0.0181,
-          "upper_d1": 1.273,
-          "lower_d1": 1.202,
-          "upper_d0": 1.272,
-          "lower_d0": 1.202
-        },
         {
           "date": "2026-11-20",
           "open": 1.266,
@@ -367,6 +354,19 @@
           "lower_d1": 1.228,
           "upper_d0": 1.258,
           "lower_d0": 1.228
+        },
+        {
+          "date": "2026-12-24",
+          "open": 1.246,
+          "high": 1.25,
+          "low": 1.236,
+          "close": 1.242,
+          "ma20": 1.2422,
+          "atr14": 0.0138,
+          "upper_d1": 1.255,
+          "lower_d1": 1.229,
+          "upper_d0": 1.255,
+          "lower_d0": 1.23
         }
       ]
     },
@@ -377,52 +377,39 @@
       "name": "红利低波100ETF",
       "data_source": "tencent_qfq",
       "is_placeholder": false,
-      "latest_date": "2026-12-23",
+      "latest_date": "2026-12-24",
       "history_start": "2020-07-03",
-      "history_days": 1572,
-      "close": 1.456,
-      "daily_chg_pct": 0.14,
+      "history_days": 1573,
+      "close": 1.452,
+      "daily_chg_pct": -0.27,
       "ma5": 1.453,
-      "ma20": 1.442,
+      "ma20": 1.444,
       "ma250": 1.387,
       "atr14": 0.0181,
       "atr14_pct": 1.25,
       "amp60_pct": 1.23,
-      "bias250_pct_val": 5.0,
-      "bias250_rank": 45.0,
+      "bias250_pct_val": 4.69,
+      "bias250_rank": 43.1,
       "circuit_breaker": false,
       "boll_ddof1": {
-        "mid": 1.4417,
+        "mid": 1.4436,
         "upper": 1.483,
-        "lower": 1.401,
-        "upper_raw": 1.483,
-        "lower_raw": 1.4005,
-        "bandwidth_pct": 5.72,
-        "pct_b": 67.3
+        "lower": 1.404,
+        "upper_raw": 1.4832,
+        "lower_raw": 1.4039,
+        "bandwidth_pct": 5.49,
+        "pct_b": 60.7
       },
       "boll_ddof0": {
-        "mid": 1.4417,
+        "mid": 1.4436,
         "upper": 1.482,
-        "lower": 1.402,
-        "upper_raw": 1.4819,
-        "lower_raw": 1.4016,
-        "bandwidth_pct": 5.58,
-        "pct_b": 67.7
+        "lower": 1.405,
+        "upper_raw": 1.4822,
+        "lower_raw": 1.4049,
+        "bandwidth_pct": 5.35,
+        "pct_b": 60.9
       },
       "recent_25": [
-        {
-          "date": "2026-11-19",
-          "open": 1.444,
-          "high": 1.45,
-          "low": 1.437,
-          "close": 1.443,
-          "ma20": 1.4118,
-          "atr14": 0.0189,
-          "upper_d1": 1.456,
-          "lower_d1": 1.367,
-          "upper_d0": 1.455,
-          "lower_d0": 1.368
-        },
         {
           "date": "2026-11-20",
           "open": 1.44,
@@ -734,6 +721,19 @@
           "lower_d1": 1.401,
           "upper_d0": 1.482,
           "lower_d0": 1.402
+        },
+        {
+          "date": "2026-12-24",
+          "open": 1.457,
+          "high": 1.459,
+          "low": 1.444,
+          "close": 1.452,
+          "ma20": 1.4436,
+          "atr14": 0.0181,
+          "upper_d1": 1.483,
+          "lower_d1": 1.404,
+          "upper_d0": 1.482,
+          "lower_d0": 1.405
         }
       ]
     }
